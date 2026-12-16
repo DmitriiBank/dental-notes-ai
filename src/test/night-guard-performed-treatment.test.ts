@@ -30,7 +30,7 @@ describe("hard night guard removable treatment stages",()=>{
   expect(performedActSchema.safeParse(act).success).toBe(true);
   const result=performedActText(act);
   expect(result).toContain("נמסר סד לילה קשיח ללסת התחתונה");
-  expect(result).toContain("בוצעו תיקונים והתאמות");
+  expect(result).toContain("בוצעה התאמת הסד");
   const draft=emptyDraft();draft.performedActs=[act];
   expect(generateHebrewRecord(draft)).toContain("נמסר סד לילה קשיח");
  });
