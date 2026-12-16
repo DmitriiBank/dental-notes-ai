@@ -30,7 +30,7 @@ export function validateDraft(d: ClinicalDraft): ValidationIssue[] {
     for(const [test,values] of [["percussion",["percussion-positive","percussion-negative"]],["palpation",["palpation-positive","palpation-negative"]],["cold",["cold-normal","cold-negative","cold-prolonged"]]] as const){if(values.filter(id=>t.findings.includes(id)).length>1)add(`test-conflict-${test}-${t.number}`,"blocking",`Зуб ${t.number}: противоречивые результаты диагностической пробы ${test}.`)}
     const crown = t.treatments.find(x => x.kind.includes("crown") && ["planned", "recommended"].includes(x.status));
     const rct = t.treatments.find(x => ["rct", "retreatment"].includes(x.kind) && x.status !== "completed");
-    if (crown && rct) add(`sequence-${t.number}`, "blocking", `Зуб ${t.number}: до коронки требуется завершить эндодонтический этап и повторно оценить восстановимость.`);
+    if (crown && rct) add(`sequence-${t.number}`, "review", `Зуб ${t.number}: лечение каналов и коронка запланированы поэтапно. Проверьте последовательность и восстановимость перед фиксацией коронки.`);
     t.treatments.filter(treatment=>treatment.tooth!==undefined&&treatment.tooth!==t.number).forEach(treatment=>add(`tooth-mismatch-${t.number}-${treatment.id}`,"blocking",`Лечение сохранено у зуба ${t.number}, но внутри назначения указан зуб ${treatment.tooth}.`));
   });
   for(const [key,value] of [["overbite",d.examination.overbiteMm],["overjet",d.examination.overjetMm]] as const){if(value!==undefined&&(!Number.isFinite(value)||value< -15||value>20))add(`occlusion-${key}-range`,"blocking",`Значение ${key} вне допустимого диапазона.`)}
