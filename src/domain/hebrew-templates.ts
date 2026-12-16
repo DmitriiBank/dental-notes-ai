@@ -152,9 +152,14 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   if (missing.length) clinicalFindings.push(sentence(`שיניים ${hebrewList(toothRanges(missing))} חסרות`));
   const recommendedDetails=examination.details.filter(detail=>/^הומלץ/u.test(detail.trim()));
   examination.details.filter(detail=>!recommendedDetails.includes(detail)).forEach(detail => clinicalFindings.push(sentence(detail)));
-  draft.implants.forEach(implant => {
-    const implantFindings = unique(implant.findings).map(key => phrase(HEBREW_FINDINGS, key));
-    clinicalFindings.push(sentence(`שתל באזור ${implant.region}${implantFindings.length ? `: ${hebrewList(implantFindings)}` : " קיים"}`));
+  const implantGroups=new Map<string,string[]>();
+  for(const implant of draft.implants){
+    const label=hebrewList(unique(implant.findings).filter(k=>k!=="implant-existing").map(k=>phrase(HEBREW_FINDINGS,k)));
+    implantGroups.set(label,[...(implantGroups.get(label)??[]),implant.region]);
+  }
+  implantGroups.forEach((regions,label)=>{
+    const location=hebrewList(toothRanges(regions));
+    clinicalFindings.push(sentence(`${regions.length===1?"שתל באזור":"שתלים באזורים"} ${location}${label?": "+label:regions.length===1?" קיים":" קיימים"}`));
   });
   clinicalFindings.push(...(firstAid.get("clinical") ?? []));
   if (clinicalFindings.length) sections.push(`ממצאים קליניים:\n${clinicalFindings.join(" ")}`);

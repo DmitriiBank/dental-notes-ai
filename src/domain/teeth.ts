@@ -36,12 +36,13 @@ export function toothRanges(labels:readonly (string|number)[]):string[]{
   const result:string[]=[];
   for(const arch of [UPPER,LOWER,PRIMARY_UPPER,PRIMARY_LOWER]){
     for(let i=0;i<arch.length;i++){
-      const start=arch[i],suffix=byNumber.get(start);
+      const first=i,start=arch[i],suffix=byNumber.get(start);
       if(suffix===undefined)continue;
       while(i+1<arch.length&&byNumber.get(arch[i+1])===suffix)i++;
-      result.push((start===arch[i]?String(start):start+"-"+arch[i])+suffix);
+      if(i-first<2)result.push(...arch.slice(first,i+1).map(n=>n+suffix));
+      else result.push(start+"-"+arch[i]+suffix);
     }
   }
-  return result;
+  return result.length===raw.length?raw:result;
 }
 export const formatTeeth=(teeth:readonly number[])=>toothRanges(teeth).join(", ");

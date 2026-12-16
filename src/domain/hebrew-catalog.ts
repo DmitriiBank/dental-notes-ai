@@ -97,6 +97,7 @@ export const HEBREW_FINDINGS: Record<string, HebrewPhrase> = {
   "soft-tissue-trauma": { label: "פגיעה ברקמה רכה הנגרמת על ידי השן" },
   "horizontal-bone-loss": { label: "אובדן עצם אופקי" },
   "vertical-bone-loss": { label: "אובדן עצם אנכי" },
+  "implant-abutment": { label: "מבנה על שתל" },
   "implant-existing": { label: "שתל דנטלי קיים" },
   "implant-supported-crown": { label: "כתר נתמך שתל קיים" },
   "implant-supported-bridge": { label: "גשר נתמך שתלים קיים" },
