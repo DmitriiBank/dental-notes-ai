@@ -1,3 +1,5 @@
+import {toothRanges} from "./teeth";
+import {jawFor} from "./teeth";
 import { EXTRACTION_SOCKET_FINDINGS } from "./extraction-socket-catalog";
 import type { Alternative, ClinicalDraft, Imaging, Treatment } from "./types";
 import {ORAL_DEPOSITS} from "./oral-status";
@@ -45,7 +47,7 @@ function treatmentText(treatment: Treatment): string {
   return `${target}${phrase(HEBREW_TREATMENTS, treatment.kind)}${details.length ? `, ${details.join(", ")}` : ""}`;
 }
 
-const BRIDGE_TREATMENTS = new Set(["bridge", "bridge-replacement", "implant-bridge"]);
+
 const treatmentGroupKey = (treatment: Treatment) => JSON.stringify({
   kind: treatment.kind,
   status: treatment.status,
@@ -80,7 +82,7 @@ function groupedTreatmentText(group: Treatment[]): string {
     const jaws=unique(group.map(item=>item.jaw).filter((jaw):jaw is "upper"|"lower"=>Boolean(jaw)));
     const label=phrase(HEBREW_TREATMENTS,treatment.kind);
     const target=jaws.length===2&&treatment.kind==="complete-denture"?"תותבות שלמות נשלפות ללסת העליונה וללסת התחתונה":`${label} ${jaws[0]==="upper"?"ללסת העליונה":jaws[0]==="lower"?"ללסת התחתונה":""}`.trim();
-    const replacements=treatment.kind==="partial-denture"&&treatment.includeReplacedTeethInText&&treatment.replacedTeeth?.length?`שיניים להשלמה ${hebrewList(treatment.replacedTeeth.map(String))}`:"";
+    const replacements=treatment.kind==="partial-denture"&&treatment.includeReplacedTeethInText&&treatment.replacedTeeth?.length?`שיניים להשלמה ${hebrewList(toothRanges(treatment.replacedTeeth.map(String)))}`:"";
     return [target,replacements,treatment.material?`חומר ${treatment.material}`:""].filter(Boolean).join(", ");
   }
   if(treatment.kind==="hygienist")return "שיננית";
@@ -89,9 +91,7 @@ function groupedTreatmentText(group: Treatment[]): string {
   const surfaceTargets=group.map(item=>item.tooth===undefined?"":`${item.tooth}${!["extraction","surgical-extraction"].includes(treatment.kind)&&item.surfaces?.length?` (${unique(item.surfaces).join("")})`:""}`).filter(Boolean);
   const details = [treatment.material ? `חומר ${treatment.material}` : "", treatment.shade ? `גוון ${treatment.shade}` : "",treatment.followUpDays?`בעוד ${treatment.followUpDays} ימים`:""].filter(Boolean);
   const procedure = ["extraction","surgical-extraction"].includes(treatment.kind)?"עקירה":phrase(HEBREW_TREATMENTS, treatment.kind);
-  const target = BRIDGE_TREATMENTS.has(treatment.kind)
-    ? `${procedure} משן ${teeth[0]} עד שן ${teeth.at(-1)}`
-    : `${procedure} בשיניים ${hebrewList(surfaceTargets)}`;
+  const target = `${procedure} בשיניים ${hebrewList(toothRanges(surfaceTargets))}`;
   return `${target}${details.length ? `, ${details.join(", ")}` : ""}`;
 }
 
@@ -127,7 +127,7 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   section("OH","hygiene",examination.hygiene);
   section('פמ"ר',"periodontal",examination.periodontal);
   if (examination.medicalFlags.length) sections.push(`אנמנזה רפואית:\n${sentence(hebrewList(unique(examination.medicalFlags)))}`);
-  const medicationLines = (draft.medications ?? []).filter(medication=>medication.status!=="recommended").map(medicationText).filter((value): value is string => Boolean(value));
+  const medicationLines = (draft.medications ?? []).filter(medication=>medication.status==="administered").map(medicationText).filter((value): value is string => Boolean(value));
   const recommendedMedicationLines = (draft.medications ?? []).filter(medication=>medication.status==="recommended").map(medicationText).filter((value): value is string => Boolean(value));
   (draft.medicationSafetyReviews ?? []).map(medicationSafetyText).forEach(value=>medicationLines.push(value));
 
@@ -148,8 +148,8 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   (draft.existingDentures??[]).forEach(item=>{const region=item.jaw==="upper"?"בלסת העליונה":"בלסת התחתונה";const findings:string[]=DENTURE_FINDINGS.filter(f=>item.findings.includes(f.id)).map(f=>f.he);if(item.notes?.trim())findings.push(item.notes.trim());if(findings.length)clinicalFindings.push(sentence(`${dentureKinds[item.kind]} קיימת ${region}: ${[...new Set(findings)].join("; ")}`))});
 
   (draft.regionalClinicalFindings??[]).filter(item=>item.clinicianConfirmed).forEach(item=>clinicalFindings.push(sentence(`${item.region==="lower-left"?"באזור הרטרומולרי השמאלי התחתון":item.region==="lower-right"?"באזור הרטרומולרי הימני התחתון":item.region==="upper-left"?"באזור הרטרומולרי השמאלי העליון":"באזור הרטרומולרי הימני העליון"}: ${item.id==="retromolar-tender-fold"?"קפל רירית רגיש במישוש":"לא נצפו סימני דלקת"}`)));
-  const missing = Object.values(draft.teeth).filter(tooth => tooth.missing && !draft.edentulous.includes(tooth.number<30?"upper":"lower")).map(tooth => String(tooth.number));
-  if (missing.length) clinicalFindings.push(sentence(`שיניים ${hebrewList(missing)} חסרות`));
+  const missing = Object.values(draft.teeth).filter(tooth => tooth.missing && !draft.edentulous.includes(jawFor(tooth.number))).map(tooth => String(tooth.number));
+  if (missing.length) clinicalFindings.push(sentence(`שיניים ${hebrewList(toothRanges(missing))} חסרות`));
   const recommendedDetails=examination.details.filter(detail=>/^הומלץ/u.test(detail.trim()));
   examination.details.filter(detail=>!recommendedDetails.includes(detail)).forEach(detail => clinicalFindings.push(sentence(detail)));
   draft.implants.forEach(implant => {
@@ -170,7 +170,7 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   const advisoryActs=(draft.performedActs??[]).filter(act=>advisoryKinds.has(act.kind)&&act.clinicianConfirmed&&act.status==="completed");
   completedText.push(...groupedPerformedTexts(clinicalActs));
   (draft.performedActs??[]).filter(act=>act.status==="completed"&&act.clinicianConfirmed&&act.withoutWarranty).forEach(act=>{
-    const location=act.target.type==="tooth"&&act.target.teeth.length?`בשיניים ${hebrewList(act.target.teeth.map(String))}`:act.target.type==="jaw"?(act.target.jaw==="upper"?"בלסת העליונה":"בלסת התחתונה"):act.target.type==="construction"?"במסגרת השיקום":act.target.type==="region"?`באזור ${act.target.regionId}`:"";
+    const location=act.target.type==="tooth"&&act.target.teeth.length?`בשיניים ${hebrewList(toothRanges(act.target.teeth.map(String)))}`:act.target.type==="jaw"?(act.target.jaw==="upper"?"בלסת העליונה":"בלסת התחתונה"):act.target.type==="construction"?"במסגרת השיקום":act.target.type==="region"?`באזור ${act.target.regionId}`:"";
     completedText.push(sentence(`הטיפול ${location} בוצע ללא אחריות`));
   });
   completedText.push(...(draft.clinicalDiscussions??[]).filter(item=>item.explicitlyExplained&&item.clinicianConfirmed).map(discussionText));
@@ -198,7 +198,9 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
 
   const letters=(draft.labLetters??[]).map(letter=>generateLabLetter(draft,letter.teeth,letter.text)).filter(Boolean);
   if(letters.length)sections.push(`הוראות למעבדה:\n${letters.join("\n")}`);
-  const finalMedicationLines=[...medicationLines,...recommendedMedicationLines];
+  const prescribed=(draft.medications??[]).filter(m=>m.status==="prescribed");
+  const antibiotic=(m:typeof prescribed[number])=>/^(augmentin|azithromycin)/i.test(m.presetId??"")||/augmentin|amoxi|azithro|zeto|clindamycin|dalacin|metronidazole|flagyl|אוגמנטין|מוקסיפן|אזיתרו|זטו|דלאצין/i.test(m.name);
+  const finalMedicationLines=[...medicationLines,...recommendedMedicationLines,...prescribed.sort((a,b)=>Number(antibiotic(a))-Number(antibiotic(b))).map(medicationText).filter(Boolean)];
   if(finalMedicationLines.length)sections.push(`תיעוד תרופתי:\n${unique(finalMedicationLines).join(" ")}`);
   return cleanOutput(sections.join("\n\n"));
 }

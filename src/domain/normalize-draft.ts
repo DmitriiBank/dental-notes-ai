@@ -1,3 +1,4 @@
+import {emptyTeeth} from "./teeth";
 import type { ClinicalDraft } from "./types";
 import { getClinicalPhrase } from "./first-aid-catalog";
 
@@ -6,6 +7,7 @@ const legacyConsultations:Record<string,NonNullable<ClinicalDraft["consultations
 /** Adds fields introduced after the first local-storage schema without altering clinical data. */
 export function normalizeDraft(input: ClinicalDraft): ClinicalDraft {
   const draft = structuredClone(input);
+  draft.teeth={...emptyTeeth(),...draft.teeth};
   draft.firstAidSelections ??= [];
   draft.selectedMaccabiCodes ??= {};
   draft.eligibility ??= { ageGroup: "unknown", verified: false };

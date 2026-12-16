@@ -1,7 +1,8 @@
 import type { ExternalProcedureDependency, LabConstruction, LabOrder, LabStage, MedicationRecord, MedicationSafetyReview, PatientDecision } from "./types";
 
 const sentence=(value:string)=>`${value.trim().replace(/[.;]+$/u,"")}.`;
-const list=(values:Array<string|number>)=>new Intl.ListFormat("he",{style:"long",type:"conjunction"}).format(values.map(String));
+import {toothRanges} from "./teeth";
+const list=(values:Array<string|number>)=>new Intl.ListFormat("he",{style:"long",type:"conjunction"}).format(values.every(v=>typeof v==="number")?toothRanges(values):values.map(String));
 const statusHe={proposed:"הוצע",ordered:"הוזמן מהמעבדה","in-progress":"נמצא בביצוע במעבדה",completed:"הושלם",remake:"נשלח לביצוע מחדש",deferred:"נדחה"} as const;
 const stageHe:Record<LabStage["kind"],string>={impressions:"לקיחת מטבעים","bite-registration":"רישום סגר","shade-selection":"בחירת גוון","metal-try-in":"מדידת מתכת","framework-try-in":"מדידת שלד","pfz-framework-try-in":"מדידת שלד PFZ","osseointegration-check":"בדיקת אוסאואינטגרציה",delivery:"מסירה",adjustment:"התאמה"};
 

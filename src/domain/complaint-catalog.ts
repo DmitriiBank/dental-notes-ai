@@ -1,3 +1,4 @@
+import {toothRanges} from "./teeth";
 import data from "./data/complaints-v1.json";
 import type { ClinicalDraft, ComplaintSelection } from "./types";
 import { hebrewList } from "./hebrew-catalog";
@@ -41,7 +42,7 @@ const detailParts=(selection:ComplaintSelection)=>[
 export function complaintSentences(draft:ClinicalDraft):string[]{
   const grouped=new Map<string,{entry:ComplaintCatalogItem;selection:ComplaintSelection;teeth:number[]}>();
   Object.values(draft.teeth).forEach(tooth=>(tooth.complaints??[]).forEach(selection=>{const entry=byId.get(selection.complaintId);if(!entry)return;const key=JSON.stringify([selection.complaintId,selection.onset,selection.intensity??selection.severity,selection.pattern,selection.triggers??selection.trigger,selection.patientGoal]);const group=grouped.get(key)??{entry,selection,teeth:[]};group.teeth.push(tooth.number);grouped.set(key,group)}));
-  const result=[...grouped.values()].map(({entry,selection,teeth})=>{const sorted=[...new Set(teeth)].sort((a,b)=>a-b);const target=sorted.length===1?`בשן ${sorted[0]}`:`בשיניים ${hebrewList(sorted.map(String))}`;if(entry.id==="no-complaints")return sentence(sorted.length===1?`לדברי המטופל/ת, אין תלונות הקשורות לשן ${sorted[0]}`:`לדברי המטופל/ת, אין תלונות הקשורות לשיניים ${hebrewList(sorted.map(String))}`);return sentence(`לדברי המטופל/ת, ${complaintWithDetails(entry.he,target,detailParts(selection))}`)});
+  const result=[...grouped.values()].map(({entry,selection,teeth})=>{const sorted=[...new Set(teeth)].sort((a,b)=>a-b);const target=sorted.length===1?`בשן ${sorted[0]}`:`בשיניים ${hebrewList(toothRanges(sorted.map(String)))}`;if(entry.id==="no-complaints")return sentence(sorted.length===1?`לדברי המטופל/ת, אין תלונות הקשורות לשן ${sorted[0]}`:`לדברי המטופל/ת, אין תלונות הקשורות לשיניים ${hebrewList(toothRanges(sorted.map(String)))}`);return sentence(`לדברי המטופל/ת, ${complaintWithDetails(entry.he,target,detailParts(selection))}`)});
   (draft.regionalComplaints??[]).forEach(selection=>{const entry=byId.get(selection.complaintId);if(!entry)return;const location=modifier("location",selection.region);result.push(sentence(entry.id==="no-complaints"?`לדברי המטופל/ת, אין תלונות${location?` ${location}`:""}`:`לדברי המטופל/ת, ${complaintWithDetails(entry.he,location,detailParts(selection))}`))});
   (draft.generalComplaints??[]).forEach(selection=>{const entry=byId.get(selection.complaintId);if(!entry)return;if(entry.id==="general.return-after-imaging-for-diagnosis-and-plan"||entry.id==="general.continue-treatment"){result.push(sentence(entry.he));return}result.push(sentence(entry.id==="no-complaints"?"לדברי המטופל/ת, אין תלונות":`לדברי המטופל/ת, ${[entry.he,...detailParts(selection)].filter(Boolean).join(", ")}`))});
   return [...new Set(result)];

@@ -1,7 +1,8 @@
 import type {ClinicalDraft,PerformedAct} from "./types";
 
-const relevant=new Set(["crown-impression","framework-try-in","pfz-try-in","seat-check","occlusion-contact-check","crown-preparation","temporary-crown-placement"]);
-const labels:Record<string,string>={"crown-impression":"בוצעו מטבעים או סריקה","framework-try-in":"בוצעה מדידת שלד","pfz-try-in":"בוצעה מדידת שלד זירקוניה/PFZ","seat-check":"נבדקה התאמת המבנה","occlusion-contact-check":"נבדקו הסגר ונקודות המגע","crown-preparation":"בוצעה הכנת שן לכתר","temporary-crown-placement":"הותקן כתר זמני"};
+import {formatTeeth} from "./teeth";
+const relevant=new Set(["fixed-scan","fixed-impression","crown-impression","framework-try-in","pfz-try-in","seat-check","occlusion-contact-check","crown-preparation","temporary-crown-placement"]);
+const labels:Record<string,string>={"fixed-scan":"בוצעה סריקה דיגיטלית","fixed-impression":"נלקח מטבע","crown-impression":"בוצע תיעוד לצורך שיקום קבוע","framework-try-in":"בוצעה מדידת שלד","pfz-try-in":"בוצעה מדידת שלד זירקוניה/PFZ","seat-check":"נבדקה התאמת המבנה","occlusion-contact-check":"נבדקו הסגר ונקודות המגע","crown-preparation":"בוצעה הכנת שן לכתר","temporary-crown-placement":"הותקן כתר זמני"};
 const teethFor=(act:PerformedAct)=>act.target.type==="tooth"?act.target.teeth:[];
 const unique=<T,>(items:T[])=>[...new Set(items)];
 export function generateLabLetter(draft:ClinicalDraft,teeth:number[],additionalInstructions=""):string{
@@ -10,7 +11,7 @@ export function generateLabLetter(draft:ClinicalDraft,teeth:number[],additionalI
   const selected=teeth.length?teeth:positions;
   if(!eligible.length)return "";
   const lines:string[]=[];
-  if(selected.length)lines.push(`שיניים: ${selected.join(", ")}.`);
+  if(selected.length)lines.push(`שיניים: ${formatTeeth(selected)}.`);
   const steps=unique(eligible.map(a=>labels[a.kind]).filter(Boolean));
   if(steps.length)lines.push(`טיפול שבוצע: ${steps.join("; ")}.`);
   const shades=unique(eligible.flatMap(a=>"shade" in a&&a.shade?[a.shade]:[]));

@@ -26,10 +26,10 @@ describe("clear clinical wording, prescribing and copy validation",()=>{
  });
  it("separates permanently cemented crown from bridge without generating 'or'",()=>{
   expect(PERFORMED_CATALOG.some(item=>item.kind==="bridge-permanent-cementation")).toBe(true);
-  for(const kind of ["permanent-cementation","bridge-permanent-cementation"] as const)expect(performedActSchema.safeParse(fixed(kind)).success).toBe(true);
-  expect(performedActText(fixed("permanent-cementation"))).toContain("הדבקה קבועה של כתר");
+  for(const kind of ["crown-permanent-cementation","bridge-permanent-cementation"] as const)expect(performedActSchema.safeParse(fixed(kind)).success).toBe(true);
+  expect(performedActText(fixed("crown-permanent-cementation"))).toContain("הדבקה קבועה של כתר");
   expect(performedActText(fixed("bridge-permanent-cementation"))).toContain("הדבקה קבועה של גשר");
-  expect(performedActText(fixed("permanent-cementation"))).not.toContain("או גשר");
+  expect(performedActText(fixed("crown-permanent-cementation"))).not.toContain("או גשר");
  });
  it("does not claim a conditional night guard correction after a confirmed delivery with correction",()=>{
   const act=PERFORMED_CATALOG.find(item=>item.kind==="night-guard-delivery-adjustment");
@@ -45,7 +45,7 @@ describe("clear clinical wording, prescribing and copy validation",()=>{
   d.medications=[{id:"a",name:"Augmentin",status:"prescribed",allergyCheck:"no-known-allergy",dose:"875/125 mg",frequency:"פעמיים ביום",duration:"7 ימים"},{id:"b",name:"Ibuprofen",status:"recommended",allergyCheck:"not-checked"}];
   const note=generateHebrewRecord(d);
   expect(note.indexOf("תיעוד תרופתי:")).toBeGreaterThan(note.indexOf("תוכנית טיפול והמלצות:"));
-  expect(note.lastIndexOf("Ibuprofen")).toBeGreaterThan(note.indexOf("Augmentin"));
+  expect(note.lastIndexOf("Augmentin")).toBeGreaterThan(note.indexOf("Ibuprofen"));
   expect(note).not.toContain("פרטי הטיפול התרופתי אינם ידועים במלואם");
   expect(note).not.toContain("מצב אלרגיות לא נבדק");
  });

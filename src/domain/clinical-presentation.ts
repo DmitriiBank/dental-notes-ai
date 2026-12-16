@@ -1,3 +1,4 @@
+import {toothRanges} from "./teeth";
 import type { ClinicalDraft, Surface, ToothState } from "./types";
 import { HEBREW_FINDINGS, SYMPTOM_HEBREW, hebrewList, phrase } from "./hebrew-catalog";
 
@@ -31,8 +32,8 @@ export function aggregateClinicalFindings(draft:ClinicalDraft):FindingGroup[]{
     });
     const label=phrase(HEBREW_FINDINGS,findingId);
     const text=findingId==="intact"
-      ? sentence(`שיניים ${hebrewList(sorted.map(tooth=>String(tooth.number)))} ללא ממצא פתולוגי בבדיקה הקלינית`)
-      : sentence(`${label} ${sorted.length===1?`בשן ${targets[0]}`:`בשיניים ${hebrewList(targets)}`}`);
+      ? sentence(`שיניים ${hebrewList(toothRanges(sorted.map(tooth=>String(tooth.number))))} ללא ממצא פתולוגי בבדיקה הקלינית`)
+      : sentence(`${label} ${sorted.length===1?`בשן ${targets[0]}`:`בשיניים ${hebrewList(toothRanges(targets))}`}`);
     return {findingId,teeth:sorted.map(tooth=>tooth.number),surfacesByTooth,text};
   });
   const merged=new Map<string,FindingGroup[]>();
@@ -45,7 +46,7 @@ export function aggregateClinicalFindings(draft:ClinicalDraft):FindingGroup[]{
     const surfaces=base.surfacesByTooth[base.teeth[0]];
     const text=single
       ? sentence(`שן ${base.teeth[0]}: ${hebrewList(labels)}${surfaces.length?`; במשטחים ${surfaces.join(",")}`:""}`)
-      : sentence(`שיניים ${hebrewList(base.teeth.map(String))}: ${hebrewList(labels)}`);
+      : sentence(`שיניים ${hebrewList(toothRanges(base.teeth.map(String)))}: ${hebrewList(labels)}`);
     return {...base,findingId:items.map(item=>item.findingId).join("+"),text};
   }).sort((a,b)=>a.teeth[0]-b.teeth[0]||a.findingId.localeCompare(b.findingId));
 }
