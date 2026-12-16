@@ -65,7 +65,7 @@ export function validateDraft(d: ClinicalDraft): ValidationIssue[] {
   const treatments=treatmentsFor(d);
   treatments.filter(item=>["complete-denture","partial-denture","immediate-denture","overdenture"].includes(item.kind)&&!item.jaw).forEach(item=>add(`denture-jaw-${item.id}`,"blocking","Для съемного протеза необходимо явно выбрать верхнюю или нижнюю челюсть."));
   const invasiveKinds=new Set(["extraction","surgical-extraction","implant-placement","bone-augmentation","sinus-lift"]);
-  const invasive=treatments.some(treatment=>["planned","recommended"].includes(treatment.status)&&invasiveKinds.has(treatment.kind));
+  const invasive=performed.some(a=>a.clinicianConfirmed&&["extraction","surgical-extraction","root-removal"].includes(a.kind))||treatments.some(treatment=>["planned","recommended"].includes(treatment.status)&&invasiveKinds.has(treatment.kind));
   const osteoporosis=d.examination.medicalFlags.some(flag=>/osteoporosis|אוסטאופורוזיס|остеопороз/ui.test(flag))||(d.medicationSafetyReviews??[]).some(review=>review.riskFlags.includes("osteoporosis"));
   const safetyReview=(d.medicationSafetyReviews??[]).find(review=>review.riskFlags.includes("osteoporosis"));
   if(osteoporosis&&(!safetyReview||safetyReview.medicationsStatus!=="known"||safetyReview.completionStatus!=="completed"||!safetyReview.clinicianConfirmed))add("medication-review-osteoporosis",invasive?"blocking":"review",invasive?"Перед инвазивным лечением при остеопорозе требуется выяснить препараты и завершить подтвержденную клиническую проверку.":"При остеопорозе требуется уточнить лекарственный анамнез; конкретный препарат или противопоказание не предполагаются.");

@@ -13,11 +13,14 @@ export const visitTemplates:Template[]=[
   {name:"Культя со стекловолоконным штифтом",steps:["fiber-post-core"],optional:["anesthesia","crown-preparation","fixed-scan","temporary-crown-placement","temporary-crown-cementation"]},
   {name:"Препарирование и временная коронка",steps:["crown-preparation","temporary-crown-placement","temporary-crown-cementation"],optional:["anesthesia","fixed-scan","occlusion-contact-check"]},
   {name:"Фиксация коронки",steps:["seat-check","occlusion-contact-check","crown-permanent-cementation"],optional:["temporary-crown-removal"]},
+  {name:"Фиксация моста",steps:["seat-check","occlusion-contact-check","bridge-permanent-cementation"]},
+  {name:"Прямая культевая реставрация",steps:["direct-core"],optional:["anesthesia","crown-preparation","fixed-scan","temporary-crown-placement","temporary-crown-cementation"]},
+  {name:"Вскрытие полости и лечебная повязка",steps:["cavity-opening","pulp-dressing","temporary-filling"],optional:["anesthesia","occlusal-adjustment"]},
   {name:"Повторная фиксация коронки",steps:["crown-recementation"],optional:["seat-check","occlusion-contact-check"]},
   {name:"Острый край",steps:["sharp-edge-smoothing"],optional:["corsodyl-irrigation","corsodyl-gel-advice","corsodyl-rinse-advice"]},
   {name:"Промывание Corsodyl",steps:["corsodyl-irrigation"],optional:["drainage","corsodyl-gel-advice","corsodyl-rinse-advice"]},
 ];
-const order:Step[]=["anesthesia","old-filling-removal","caries-removal","cavity-liner","pulp-dressing","temporary-crown-removal","drainage"];
+const order:Step[]=["anesthesia","cavity-opening","old-filling-removal","caries-removal","cavity-liner","pulp-dressing","temporary-crown-removal","drainage"];
 export function templateSteps(t:Template){
   const all=[...t.steps,...(t.optional??[])];
   return [...order.filter(k=>all.includes(k)),...all.filter(k=>!order.includes(k))];
@@ -40,9 +43,9 @@ export function buildVisit(d:ClinicalDraft,teeth:number[],steps:Step[],opts:Opti
         ...(kind==="anesthesia"&&opts.agent?{anesthesia:{used:true,agent:opts.agent,amount:opts.amount}}:{})});
     }else if(entry.category==="fixed"){
       acts.push({...base,category:"fixed",kind:kind as FixedPerformedAct["kind"],
-        ...(kind==="fiber-post-core"?{material:opts.core}:{}),
+        ...(["direct-core","fiber-post-core"].includes(kind)?{material:opts.core}:{}),
         ...(kind.includes("cementation")?{cement:opts.cement}:{}),
-        ...(["temporary-crown-placement","crown-permanent-cementation"].includes(kind)?{shade:opts.shade}:{})});
+        ...(["temporary-crown-placement","crown-permanent-cementation","bridge-permanent-cementation"].includes(kind)?{shade:opts.shade}:{})});
     }else if(entry.category==="emergency"){
       acts.push({...base,category:"emergency",kind:kind as Extract<PerformedAct,{category:"emergency"}>["kind"]});
     }
