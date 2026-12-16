@@ -130,7 +130,7 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   const medicationLines = (draft.medications ?? []).filter(medication=>medication.status!=="recommended").map(medicationText).filter((value): value is string => Boolean(value));
   const recommendedMedicationLines = (draft.medications ?? []).filter(medication=>medication.status==="recommended").map(medicationText).filter((value): value is string => Boolean(value));
   (draft.medicationSafetyReviews ?? []).map(medicationSafetyText).forEach(value=>medicationLines.push(value));
-  if (medicationLines.length) sections.push(`תיעוד תרופתי:\n${medicationLines.join(" ")}`);
+
 
   const clinicalFindings: string[] = [];
   (draft.extractionSites??[]).filter(site=>site.region.trim()&&site.findings.length).forEach(site=>{
@@ -177,7 +177,7 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   const plan: string[] = [];
   draft.imaging.filter(imaging=>imaging.status==="recommended").map(imagingSentence).forEach(value=>plan.push(value));
   recommendedDetails.map(sentence).forEach(value=>plan.push(value));
-  recommendedMedicationLines.forEach(value=>plan.push(value));
+
   (draft.consultations??[]).map(consultationText).filter((value):value is string=>Boolean(value)).forEach(value=>plan.push(value));
   const firstPlan=groupTreatments(allTreatments.filter(treatment => treatment.status !== "completed" && treatment.status !== "cancelled")).map(group=>`${TREATMENT_STATUS[group[0].status]} ${groupedTreatmentText(group)}`);
   const secondPlan=groupTreatments((draft.alternativeTreatments??[]).filter(treatment=>treatment.status!=="cancelled")).map(group=>groupedTreatmentText(group));
@@ -194,5 +194,7 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
 
   const letters=(draft.labLetters??[]).map(letter=>generateLabLetter(draft,letter.teeth,letter.text)).filter(Boolean);
   if(letters.length)sections.push(`הוראות למעבדה:\n${letters.join("\n")}`);
+  const finalMedicationLines=[...medicationLines,...recommendedMedicationLines];
+  if(finalMedicationLines.length)sections.push(`תיעוד תרופתי:\n${unique(finalMedicationLines).join(" ")}`);
   return cleanOutput(sections.join("\n\n"));
 }
