@@ -1,3 +1,4 @@
+import {siteKinds,surfaceKinds} from "./quick-plans";
 import {toothRanges} from "./teeth";
 import {jawFor} from "./teeth";
 import { EXTRACTION_SOCKET_FINDINGS } from "./extraction-socket-catalog";
@@ -39,11 +40,17 @@ function imagingSentence(imaging: Imaging): string {
   return sentence(`${label}${target} נבדק${purpose ? ` ${purpose.trim()}` : ""}${details ? `: ${details}` : ""}`);
 }
 
+function materialText(t:Treatment){
+  if(t.kind==="temporary-crown"&&t.material==="chairside-acrylic")return "אקריל בהכנה במרפאה";
+  if(t.kind==="temporary-crown"&&t.material==="laboratory-acrylic")return "אקריל בהכנה במעבדה";
+  return t.material?"חומר "+t.material:"";
+}
 function treatmentText(treatment: Treatment): string {
-  const target = treatment.tooth ? `בשן ${treatment.tooth} ` : treatment.jaw === "upper" ? "ללסת העליונה " : treatment.jaw === "lower" ? "ללסת התחתונה " : "";
+  const target = treatment.tooth ? `${siteKinds.has(treatment.kind)?"באזור":"בשן"} ${treatment.tooth} ` : treatment.jaw === "upper" ? "ללסת העליונה " : treatment.jaw === "lower" ? "ללסת התחתונה " : "";
   if(treatment.kind==="hygienist")return "שיננית";
-  if(treatment.kind==="extraction"||treatment.kind==="surgical-extraction")return `עקירת שן${treatment.tooth?` ${treatment.tooth}`:""}`;
-  const details = [treatment.surfaces?.length?`משטחים ${unique(treatment.surfaces).join("")}`:"",treatment.material ? `חומר ${treatment.material}` : "", treatment.shade ? `גוון ${treatment.shade}` : "",treatment.followUpDays?`בעוד ${treatment.followUpDays} ימים`:""].filter(Boolean);
+  if(treatment.kind==="surgical-extraction")return "עקירה כירורגית"+(treatment.tooth?" של שן "+treatment.tooth:"");
+  if(treatment.kind==="extraction")return `עקירת שן${treatment.tooth?` ${treatment.tooth}`:""}`;
+  const details = [planDetails(treatment),treatment.surfaces?.length?`משטחים ${unique(treatment.surfaces).join("")}`:"",materialText(treatment), treatment.shade ? `גוון ${treatment.shade}` : "",treatment.followUpDays?`בעוד ${treatment.followUpDays} ימים`:""].filter(Boolean);
   return `${target}${phrase(HEBREW_TREATMENTS, treatment.kind)}${details.length ? `, ${details.join(", ")}` : ""}`;
 }
 
@@ -60,6 +67,12 @@ const treatmentGroupKey = (treatment: Treatment) => JSON.stringify({
   followUpDays:treatment.followUpDays??null,
 });
 
+function planDetails(t:Treatment){
+  const reline=t.relineKind&&({"soft-chairside":"ריפוד רך במרפאה","soft-laboratory":"ריפוד רך במעבדה","hard-chairside":"ריפוד קשה במרפאה","hard-laboratory":"ריפוד קשה במעבדה"})[t.relineKind];
+  const attachment=t.overdentureAttachment&&({ball:"מחברים כדוריים",bar:"בר",locator:"מחברי Locator"})[t.overdentureAttachment];
+  if(t.kind==="overdenture")return [t.implantCount&&t.implantCount+" שתלים",attachment].filter(Boolean).join(", ");
+  return t.kind==="relining"?reline:"";
+}
 const DENTURE_TREATMENTS=new Set(["complete-denture","partial-denture","immediate-denture","overdenture"]);
 
 function groupTreatments(treatments: Treatment[]): Treatment[][] {
@@ -70,7 +83,7 @@ function groupTreatments(treatments: Treatment[]): Treatment[][] {
       standalone.push([treatment]);
       return;
     }
-    const key = DENTURE_TREATMENTS.has(treatment.kind)?treatmentGroupKey({...treatment,jaw:undefined}):treatmentGroupKey(treatment);
+    const key = treatment.kind==="complete-denture"?treatmentGroupKey({...treatment,jaw:undefined}):treatmentGroupKey(treatment);
     groups.set(key, [...(groups.get(key) ?? []), treatment]);
   });
   return [...groups.values(), ...standalone];
@@ -83,15 +96,15 @@ function groupedTreatmentText(group: Treatment[]): string {
     const label=phrase(HEBREW_TREATMENTS,treatment.kind);
     const target=jaws.length===2&&treatment.kind==="complete-denture"?"תותבות שלמות נשלפות ללסת העליונה וללסת התחתונה":`${label} ${jaws[0]==="upper"?"ללסת העליונה":jaws[0]==="lower"?"ללסת התחתונה":""}`.trim();
     const replacements=treatment.kind==="partial-denture"&&treatment.includeReplacedTeethInText&&treatment.replacedTeeth?.length?`שיניים להשלמה ${hebrewList(toothRanges(treatment.replacedTeeth.map(String)))}`:"";
-    return [target,replacements,treatment.material?`חומר ${treatment.material}`:""].filter(Boolean).join(", ");
+    return [target,planDetails(treatment),replacements,treatment.material?`חומר ${treatment.material}`:""].filter(Boolean).join(", ");
   }
   if(treatment.kind==="hygienist")return "שיננית";
   const teeth = unique(group.map(item => item.tooth).filter((tooth): tooth is number => tooth !== undefined)).sort((a, b) => a - b);
   if (teeth.length <= 1) return treatmentText(treatment);
   const surfaceTargets=group.map(item=>item.tooth===undefined?"":`${item.tooth}${!["extraction","surgical-extraction"].includes(treatment.kind)&&item.surfaces?.length?` (${unique(item.surfaces).join("")})`:""}`).filter(Boolean);
-  const details = [treatment.material ? `חומר ${treatment.material}` : "", treatment.shade ? `גוון ${treatment.shade}` : "",treatment.followUpDays?`בעוד ${treatment.followUpDays} ימים`:""].filter(Boolean);
-  const procedure = ["extraction","surgical-extraction"].includes(treatment.kind)?"עקירה":phrase(HEBREW_TREATMENTS, treatment.kind);
-  const target = `${procedure} בשיניים ${hebrewList(toothRanges(surfaceTargets))}`;
+  const details = [materialText(treatment), treatment.shade ? `גוון ${treatment.shade}` : "",treatment.followUpDays?`בעוד ${treatment.followUpDays} ימים`:""].filter(Boolean);
+  const procedure = treatment.kind==="surgical-extraction"?"עקירה כירורגית":treatment.kind==="extraction"?"עקירה":phrase(HEBREW_TREATMENTS, treatment.kind);
+  const target = `${procedure} ${siteKinds.has(treatment.kind)?"באזורים":"בשיניים"} ${hebrewList(toothRanges(surfaceTargets))}`;
   return `${target}${details.length ? `, ${details.join(", ")}` : ""}`;
 }
 
@@ -188,8 +201,11 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   recommendedDetails.map(sentence).forEach(value=>plan.push(value));
 
   (draft.consultations??[]).map(consultationText).filter((value):value is string=>Boolean(value)).forEach(value=>plan.push(value));
-  const firstPlan=groupTreatments(allTreatments.filter(treatment => treatment.status !== "completed" && treatment.status !== "cancelled")).map(group=>`${TREATMENT_STATUS[group[0].status]} ${groupedTreatmentText(group)}`);
-  const secondPlan=groupTreatments((draft.alternativeTreatments??[]).filter(treatment=>treatment.status!=="cancelled")).map(group=>groupedTreatmentText(group));
+  // Older drafts copied finding surfaces into every plan item. Keep the source
+  // intact for clinical findings and completed procedures.
+  const planItem=(t:Treatment):Treatment=>surfaceKinds.has(t.kind)?t:{...t,surfaces:undefined,buccalOnly:undefined};
+  const firstPlan=groupTreatments(allTreatments.filter(treatment => treatment.status !== "completed" && treatment.status !== "cancelled").map(planItem)).map(group=>`${TREATMENT_STATUS[group[0].status]} ${groupedTreatmentText(group)}`);
+  const secondPlan=groupTreatments((draft.alternativeTreatments??[]).filter(treatment=>treatment.status!=="cancelled").map(planItem)).map(group=>groupedTreatmentText(group));
   if(secondPlan.length){if(firstPlan.length)plan.push(`תוכנית טיפול 1: ${firstPlan.join("; ")}`);plan.push(`תוכנית טיפול 2: ${secondPlan.join("; ")}`)}else plan.push(...firstPlan);
   if(draft.treatmentOptions?.confirmed){const o=draft.treatmentOptions;if(!secondPlan.length&&o.first.trim())plan.push(`אפשרות טיפול ראשונה: ${o.first.trim()}`);if(!secondPlan.length&&o.second.trim())plan.push(`אפשרות טיפול שנייה: ${o.second.trim()}`);if(o.decision==="no-treatment")plan.push("המטופל אינו מעוניין בטיפול בשלב זה");if(o.decision==="first"&&o.first.trim())plan.push("המטופל בחר באפשרות הטיפול הראשונה");if(o.decision==="second"&&(secondPlan.length||o.second.trim()))plan.push("המטופל בחר באפשרות הטיפול השנייה");}
   else draft.alternatives.map(alternativeText).filter((value): value is string => Boolean(value)).forEach(value => plan.push(value));

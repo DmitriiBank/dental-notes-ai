@@ -18,6 +18,7 @@ export const FINDINGS = [
 
 export const TREATMENTS = [
   ["filling", "Пломба"], ["filling-replacement", "Замена пломбы"], ["temporary-filling", "Временная пломба"],
+  ["onlay","Накладка Onlay"], ["veneer","Винир"], ["locator-inserts","Замена матриц Locator"],
   ["observation", "Наблюдение"], ["rct", "Лечение каналов"], ["retreatment", "Перелечивание каналов"],
   ["core", "מבנה"], ["fiber-core", "Стекловолоконный штифт и מבנה"],
   ["temporary-crown", "Временная коронка"], ["zirconia-crown", "Циркониевая коронка"], ["permanent-crown", "Другая постоянная коронка"], ["crown-recement", "Фиксация коронки"], ["crown-removal", "Снятие коронки"],

@@ -115,6 +115,7 @@ export const HEBREW_FINDINGS: Record<string, HebrewPhrase> = {
 };
 
 export const HEBREW_TREATMENTS: Record<string, HebrewPhrase> = {
+  onlay:{label:"שחזור מסוג Onlay"}, veneer:{label:"ציפוי שן"}, "locator-inserts":{label:"החלפת מטריצות מסוג Locator בתותבת"},
   filling: { label: "ביצוע שחזור" },
   "filling-replacement": { label: "החלפת שחזור" },
   "temporary-filling": { label: "שחזור זמני" },

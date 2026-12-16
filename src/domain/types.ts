@@ -70,7 +70,7 @@ export interface Treatment {
   removalMethod?: "adapt-old-as-temporary" | "cut-crown-or-bridge";
   sinusLiftMethod?: "open" | "closed";
   relineKind?: "soft-chairside" | "soft-laboratory" | "hard-chairside" | "hard-laboratory";
-  overdentureAttachment?: "ball" | "bar";
+  overdentureAttachment?: "ball" | "bar" | "locator";
   implantCount?: 2 | 3 | 4;
 
 }

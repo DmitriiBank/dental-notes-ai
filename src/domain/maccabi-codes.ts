@@ -71,6 +71,7 @@ function forTreatment(draft:ClinicalDraft,treatment:Treatment):MaccabiCodeCandid
   }
   if(treatment.kind==="overdenture"){
     const number=treatment.implantCount,attachment=treatment.overdentureAttachment;
+    if(attachment==="locator")return[unresolved(draft,treatment,"Locator: проверьте код вручную.")];
     if(!number||!attachment)return[unresolved(draft,treatment,"Укажите число имплантов 2–4 и тип фиксации: балка или шаровидные аттачменты.")];
     const mapping={ball:{2:CODES.overdentureBall2,3:CODES.overdentureBall3,4:CODES.overdentureBall4},bar:{2:CODES.overdentureBar2,3:CODES.overdentureBar3,4:CODES.overdentureBar4}};
     return[candidate(draft,treatment,mapping[attachment][number],"needs-review","Проверьте конструкцию и наличие подтверждённых имплантов.")];
