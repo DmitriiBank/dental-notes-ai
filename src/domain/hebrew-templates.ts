@@ -16,7 +16,7 @@ import { completedLabStageText, dependencyText, labConstructionText, labOrderIns
 import { complaintSentences } from "./complaint-catalog";
 import { consultationText } from "./consultation-catalog";
 import { aggregateClinicalFindings, toothSpecificClinicalDetails } from "./clinical-presentation";
-import { discussionText, groupedPerformedTexts } from "./performed-treatment";
+import { discussionText, groupedPerformedTexts, performedActText } from "./performed-treatment";
 import {generateLabLetter} from "./lab-letter";
 
 const unique = <T,>(items: T[]) => [...new Set(items)];
@@ -165,7 +165,10 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   const allTreatments = [...Object.values(draft.teeth).flatMap(tooth => tooth.treatments), ...draft.generalTreatments];
   const completed = allTreatments.filter(treatment => treatment.status === "completed");
   const completedText = [...groupTreatments(completed).map(groupedTreatmentText).map(sentence), ...(firstAid.get("completed") ?? [])];
-  completedText.push(...groupedPerformedTexts(draft.performedActs??[]));
+  const advisoryKinds=new Set(["corsodyl-gel-advice","corsodyl-rinse-advice"]);
+  const clinicalActs=(draft.performedActs??[]).filter(act=>!advisoryKinds.has(act.kind));
+  const advisoryActs=(draft.performedActs??[]).filter(act=>advisoryKinds.has(act.kind)&&act.clinicianConfirmed&&act.status==="completed");
+  completedText.push(...groupedPerformedTexts(clinicalActs));
   (draft.performedActs??[]).filter(act=>act.status==="completed"&&act.clinicianConfirmed&&act.withoutWarranty).forEach(act=>{
     const location=act.target.type==="tooth"&&act.target.teeth.length?`בשיניים ${hebrewList(act.target.teeth.map(String))}`:act.target.type==="jaw"?(act.target.jaw==="upper"?"בלסת העליונה":"בלסת התחתונה"):act.target.type==="construction"?"במסגרת השיקום":act.target.type==="region"?`באזור ${act.target.regionId}`:"";
     completedText.push(sentence(`הטיפול ${location} בוצע ללא אחריות`));
@@ -175,6 +178,7 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   if (completedText.length) sections.push(`טיפול שבוצע:\n${unique(completedText).join(" ")}`);
 
   const plan: string[] = [];
+  advisoryActs.map(performedActText).forEach(value=>plan.push(value));
   draft.imaging.filter(imaging=>imaging.status==="recommended").map(imagingSentence).forEach(value=>plan.push(value));
   recommendedDetails.map(sentence).forEach(value=>plan.push(value));
 
