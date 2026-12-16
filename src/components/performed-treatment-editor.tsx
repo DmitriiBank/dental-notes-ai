@@ -6,7 +6,7 @@ import {generateLabLetter} from "@/domain/lab-letter";
 import {PERFORMED_CATALOG,PERFORMED_CATEGORIES,performedEditorGroup,type PerformedEditorGroup,type PerformedCatalogItem} from "@/domain/performed-treatment";
 import type {Jaw,PerformedAct,PerformedTarget} from "@/domain/types";
 
-const materials=["не указан","Filtek","Profil","IRM","Ledermix"] as const;
+const materials=["не указан","Filtek","Profil","IRM","Ledermix","Ultra Blend"] as const;
 const shades=["не указан","A1","A2","A3","A3.5","A4","B1","B2","B3","B4","C1","C2","C3","C4","D2","D3","D4"] as const;
 const anesthetics=["не указан","Articaine 4% 1:100,000","Articaine 4% 1:200,000"] as const;
 const anestheticVolumes=["не указан","1.7 ml","3.4 ml","5.1 ml"] as const;
