@@ -96,6 +96,8 @@ describe("versioned complaint catalog with the 107 supplied entries and the adde
     expect(record.slice(planIndex)).toContain("מומחה לטיפולי שורש");
     expect(record.slice(0,planIndex)).not.toContain("Test medication");
     expect(record.slice(planIndex)).toContain("Test medication");
-    expect(record.slice(planIndex)).not.toContain("\n\n");
+    const plan=record.split("תוכנית טיפול והמלצות:\n")[1].split("\n\n")[0];
+    expect(plan).not.toContain("\n");
+    expect(record.endsWith("Test medication; נבדק: ללא אלרגיה ידועה לתרופה.")).toBe(true);
   });
 });
