@@ -21,7 +21,7 @@ export function VisitTemplate({visitId="visit-current",performedAt,firstAid=fals
   const savedHere=saved.length>0&&saved.every(id=>s.draft.performedActs?.some(a=>a.id===id&&a.target.type==="tooth"&&a.target.teeth.some(n=>s.selected.includes(n))))&&acts.length===saved.length;
   const filling=enabled.some(k=>k==="composite-filling"||k==="temporary-filling");
   const choice=(key:keyof Options,label:string,values:string[])=><label className="text-xs font-semibold">{label}
-    <select className="mt-1 block w-full rounded-lg border bg-white p-2" value={opts[key]??""} onChange={e=>setOpts({...opts,[key]:e.target.value||undefined})}>
+    <select aria-label={label} className="mt-1 block w-full rounded-lg border bg-white p-2" value={opts[key]??""} onChange={e=>setOpts({...opts,[key]:e.target.value||undefined})}>
       <option value="">— Не выбрано —</option>{values.map(v=><option key={v}>{v}</option>)}
     </select></label>;
   function apply(){

@@ -42,3 +42,23 @@ test("implant findings and full arch filling in first aid",async({page})=>{
   await click("Подтвердить лечение и добавить");
   await expect(preview).toHaveValue(/17-27, חומר Filtek, גוון A2/);
 });
+
+test("reviewed primary image, hygienist and pediatric plan",async({page})=>{
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  const preview=page.getByLabel("Предпросмотр записи на иврите");
+  await page.getByRole("checkbox",{name:/Молочные зубы/}).check();
+  await click("84");
+  await click("Снимки");
+  await click("Добавить исследование");
+  await page.getByLabel("Статус снимка").selectOption("reviewed");
+  await click("Корни полностью резорбированы");
+  await click("Вскрыта полость зуба");
+  await expect(preview).toHaveValue(/שן 84.*ספיגה מלאה.*לשכת מוך פתוחה/);
+  await click("Консультации и направления");
+  await page.getByRole("button",{name:/שיננית/}).click();
+  await expect(preview).toHaveValue(/הומלץ על טיפול אצל שיננית/);
+  await expect(preview).not.toHaveValue(/ייעוץ/);
+  await page.getByRole("button",{name:/רופא שיניים לילדים/}).click();
+  await page.getByLabel("Объект консультации").selectOption("plan");
+  await expect(preview).toHaveValue(/רופא שיניים לילדים לצורך הכנת תוכנית טיפול/);
+});

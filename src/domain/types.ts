@@ -39,7 +39,7 @@ export interface ComplaintSelection {
 
 export type ConsultationType="pediatric-dentist"|"prosthodontic-consultant"|"restorative-dentist"|"implantologist"|"periodontist"|"endodontist"|"oral-maxillofacial-surgeon"|"oral-medicine-specialist"|"orthodontist"|"hygienist";
 export type ConsultationReason="implant-planning"|"questionable-restorability"|"endodontic-pathology"|"periodontal-evaluation"|"complex-prosthetic-rehabilitation"|"second-opinion";
-export type ConsultationTarget={kind:"teeth";teeth:number[]}|{kind:"jaw";jaw:Jaw}|{kind:"plan"};
+export type ConsultationTarget={kind:"teeth";teeth:number[]}|{kind:"jaw";jaw:Jaw}|{kind:"plan"}|{kind:"general"};
 export interface ConsultationReferral {id:string;type:ConsultationType;target:ConsultationTarget;reasons:ConsultationReason[];status:"recommended"|"scheduled"|"completed"|"refused";completionConfirmed:boolean}
 
 export interface ImplantState {

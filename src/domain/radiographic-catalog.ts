@@ -1,10 +1,13 @@
+import {primaryRadiographic,pulpRadiographic} from "./primary-findings";
 export interface RadiographicFindingOption {
   id: string;
   ru: string;
-  group: "periapical" | "endodontic" | "restorative" | "periodontal" | "implant" | "sinus" | "other";
+  group: "primary" | "periapical" | "endodontic" | "restorative" | "periodontal" | "implant" | "sinus" | "other";
 }
 
 export const RADIOGRAPHIC_FINDINGS: RadiographicFindingOption[] = [
+  ...primaryRadiographic.map(([id,ru])=>({id,ru,group:"primary" as const})),
+  ...pulpRadiographic.map(([id,ru])=>({id,ru,group:"endodontic" as const})),
   { id:"periapical-normal", ru:"Без изменений в периапикальных тканях", group:"periapical" },
   { id:"periapical", ru:"Периапикальное просветление", group:"periapical" },
   { id:"widened-pdl", ru:"Расширение периодонтальной щели", group:"periapical" },
@@ -58,6 +61,7 @@ export const PERIAPICAL_PATHOLOGY_FINDINGS = new Set([
 ]);
 
 export const RADIOGRAPHIC_GROUP_LABELS: Record<RadiographicFindingOption["group"], string> = {
+  primary:"Молочные зубы и постоянные преемники",
   periapical:"Периапикальные ткани",
   endodontic:"Эндодонтия",
   restorative:"Кариес и реставрации",

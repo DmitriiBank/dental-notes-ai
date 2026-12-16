@@ -1,4 +1,6 @@
+import {primaryClinical} from "./primary-findings";
 export const FINDINGS = [
+  ...primaryClinical.map(([id,ru])=>[id,ru] as const),
   ["percussion-positive", "Перкуссия болезненна"],   ["percussion-negative", "Перкуссия безболезненна"],   ["palpation-positive", "Пальпация болезненна"],   ["palpation-negative", "Пальпация безболезненна"],   ["cold-normal", "Холод: кратковременная реакция"],   ["cold-negative", "Холод: нет реакции"],   ["cold-prolonged", "Холод: длительная реакция"],   ["short-clinical-crown", "Низкая клиническая коронка"],   ["insufficient-ferrule", "Недостаточный феррул"],   ["insufficient-retention", "Недостаточная ретенция для коронки"],   ["insufficient-tooth-structure", "Недостаточный объём тканей коронки"],   ["insufficient-prosthetic-space", "Недостаточное место для реставрации"],   ["deep-subgingival-margin", "Глубокая поддесневая граница"],
   ["primary-caries", "Первичный кариес"], ["secondary-caries", "Вторичный кариес"], ["deep-caries", "Глубокий кариес"],
   ["cervical-caries", "Пришеечный кариес"], ["root-caries", "Кариес корня"], ["crown-destruction", "Разрушение анатомической коронки"], ["subgingival-destruction", "Разрушение ниже десны"], ["residual-root", "Остаточный корень"],
@@ -28,6 +30,7 @@ export const TREATMENTS = [
 export const SYMPTOMS = ["Холод", "Тепло", "Самопроизвольная боль", "Боль при жевании", "Чувствительность к перкуссии", "Чувствительность к пальпации", "Постоянная боль", "Отек", "Свищ", "Подвижность", "Жалоб нет"];
 
 export const FINDING_GROUPS = [
+  {label:"Молочные зубы и смена зубов",ids:primaryClinical.map(([id])=>id)},
   {
     "label": "Норма и статус зуба",
     "ids": [

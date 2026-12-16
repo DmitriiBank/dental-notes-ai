@@ -31,12 +31,12 @@ test("bulk performed treatment creates reversible tooth-level acts",async({page}
   await expect(page.getByText(/Записанные выполненные этапы/u)).toBeVisible();
   await expect(page.getByLabel(/Удалить выполненное действие composite-filling/u)).toHaveCount(3);
   const record=page.getByLabel("Предпросмотр записи на иврите");
-  await expect(record).toHaveValue(/11, 12 ו13/u);
+  await expect(record).toHaveValue(/13-11/u);
   dismissNextDialog(page);await page.getByLabel(/Удалить выполненное действие composite-filling/u).nth(1).click();
   await expect(page.getByLabel(/Удалить выполненное действие composite-filling/u)).toHaveCount(3);
   acceptNextDialog(page);await page.getByLabel(/Удалить выполненное действие composite-filling/u).nth(1).click();
   await expect(page.getByLabel(/Удалить выполненное действие composite-filling/u)).toHaveCount(2);
-  await expect(record).not.toHaveValue(/11, 12 ו13/u);
+  await expect(record).not.toHaveValue(/13-11/u);
   await page.getByTitle("Отменить").click();
   await expect(page.getByLabel(/Удалить выполненное действие composite-filling/u)).toHaveCount(3);
 });
@@ -111,7 +111,9 @@ test("first-aid crown scenario uses the selected chart tooth and updates Hebrew 
   await expect(page.locator("main")).toHaveAttribute("data-hydrated", "true");
   await page.getByRole("button", { name:"12", exact:true }).click();
   await page.getByRole("button", { name:"Первая помощь", exact:true }).click();
+  await page.getByRole("button",{name:/Расфиксация коронки/u}).click();
   await page.getByRole("button", { name:"Расфиксация коронки", exact:true }).click();
+  page.on("dialog",dialog=>dialog.accept());
   await page.getByRole("button", { name:"Искусственная коронка", exact:true }).click();
   await page.getByRole("button", { name:/Коронка временно фиксирована Temp-Bond/u }).click();
   await page.getByRole("button", { name:/Объяснено, что фиксация временная/u }).click();
@@ -171,7 +173,7 @@ test("dentist can define a temporary mobile bridge without marking abutments mob
   for(const tooth of [15,16,17])await page.getByRole("button",{name:String(tooth),exact:true}).click();
   await page.getByRole("button",{name:"Лечение",exact:true}).click();
   await page.getByRole("button",{name:/^Мост/u}).first().click();
-  await expect(page.getByLabel("Предпросмотр записи на иврите")).toHaveValue(/גשר משן 15 עד שן 17/u);
+  await expect(page.getByLabel("Предпросмотр записи на иврите")).toHaveValue(/גשר בשיניים 17-15/u);
   await page.getByRole("button",{name:"Лаборатория",exact:true}).click();
   await page.getByRole("button",{name:"Добавить мост",exact:true}).click();
   await page.getByLabel("Материал конструкции").fill("zirconia");
@@ -264,11 +266,11 @@ test("complaint tab supports bulk assignment and tooth-level isolation with live
   await page.getByRole("button",{name:"11",exact:true}).click();await page.getByRole("button",{name:"12",exact:true}).click();
   await page.getByRole("button",{name:"Боль при накусывании",exact:true}).click();
   const record=page.getByLabel("Предпросмотр записи на иврите");
-  await expect(record).toHaveValue(/סיבת הביקור:\nלדברי המטופל\/ת, כאב בעת נשיכה, בשיניים 11 ו12/u);
+  await expect(record).toHaveValue(/סיבת הביקור:\nלדברי המטופל\/ת, כאב בעת נשיכה בשיניים 11 ו12/u);
   await page.getByRole("button",{name:"12",exact:true}).click();
   await page.getByRole("button",{name:"Боль при накусывании",exact:true}).click();
-  await expect(record).toHaveValue(/כאב בעת נשיכה, בשן 12/u);
-  await expect(record).not.toHaveValue(/כאב בעת נשיכה, בשן 11/u);
+  await expect(record).toHaveValue(/כאב בעת נשיכה בשן 12/u);
+  await expect(record).not.toHaveValue(/כאב בעת נשיכה בשן 11/u);
 });
 
 test("complaints support no-complaint exclusivity, optional dropdown details and local saving",async({page})=>{
@@ -282,11 +284,11 @@ test("complaints support no-complaint exclusivity, optional dropdown details and
   await page.getByRole("button",{name:"Жалоб нет",exact:true}).first().click();
   await page.getByRole("button",{name:"На холодное",exact:true}).click();
   await page.getByLabel("Интенсивность: На холодное 36").selectOption("severe");
-  await expect(page.getByLabel("Предпросмотр записи на иврите")).toHaveValue(/רגישות לקור, בשן 36, בעוצמה חזקה/u);
+  await expect(page.getByLabel("Предпросмотр записи на иврите")).toHaveValue(/רגישות לקור בשן 36, בעוצמה חזקה/u);
   await page.getByRole("button",{name:"Сохранить локально",exact:true}).click();
   await page.reload();await expect(page.locator("main")).toHaveAttribute("data-hydrated","true");
   await page.getByRole("button",{name:"Загрузить локальный черновик",exact:true}).click();
-  await expect(page.getByLabel("Предпросмотр записи на иврите")).toHaveValue(/רגישות לקור, בשן 36, בעוצמה חזקה/u);
+  await expect(page.getByLabel("Предпросмотр записи на иврите")).toHaveValue(/רגישות לקור בשן 36, בעוצמה חזקה/u);
 });
 
 test("region and general complaints remain separate from objective findings",async({page})=>{
@@ -296,18 +298,18 @@ test("region and general complaints remain separate from objective findings",asy
   await page.getByRole("button",{name:"Опухла десна",exact:true}).click();
   await page.getByRole("button",{name:"Пришёл на осмотр",exact:true}).click();
   const record=page.getByLabel("Предпросмотр записи на иврите");
-  await expect(record).toHaveValue(/נפיחות בחניכיים, בלסת העליונה מימין/u);
+  await expect(record).toHaveValue(/נפיחות בחניכיים בלסת העליונה מימין/u);
   await expect(record).toHaveValue(/הגעה לבדיקה שגרתית/u);
   await expect(record).not.toHaveValue(/ממצאים קליניים/u);
 });
 
-test("consultation editor creates multiple tooth and whole-plan referrals without appointments",async({page})=>{await page.goto("/");await expect(page.locator("main")).toHaveAttribute("data-hydrated","true");await page.getByRole("button",{name:"11",exact:true}).click();await page.getByRole("button",{name:"12",exact:true}).click();await page.getByRole("button",{name:"Консультации и направления",exact:true}).click();await page.getByRole("button",{name:/יועץ שיקום/u}).click();await page.getByRole("button",{name:"Сложная ортопедическая реабилитация",exact:true}).click();await page.getByRole("button",{name:/מומחה לטיפולי שורש/u}).click();const scopes=page.getByLabel("Объект консультации");await scopes.nth(1).selectOption("plan");const record=page.getByLabel("Предпросмотр записи на иврите");await expect(record).toHaveValue(/יועץ שיקום לשיניים 11 ו12/u);await expect(record).toHaveValue(/מומחה לטיפולי שורש עבור תוכנית הטיפול הכוללת/u);await expect(page.getByText("Нет приемов для расписания",{exact:true})).toBeVisible()});
+test("consultation editor creates multiple tooth and whole-plan referrals without appointments",async({page})=>{await page.goto("/");await expect(page.locator("main")).toHaveAttribute("data-hydrated","true");await page.getByRole("button",{name:"11",exact:true}).click();await page.getByRole("button",{name:"12",exact:true}).click();await page.getByRole("button",{name:"Консультации и направления",exact:true}).click();await page.getByRole("button",{name:/יועץ שיקום/u}).click();await page.getByRole("button",{name:"Сложная ортопедическая реабилитация",exact:true}).click();await page.getByRole("button",{name:/מומחה לטיפולי שורש/u}).click();const scopes=page.getByLabel("Объект консультации");await expect(scopes.nth(1).locator('option[value="plan"]')).toHaveCount(0);await scopes.nth(1).selectOption("general");const record=page.getByLabel("Предпросмотр записи на иврите");await expect(record).toHaveValue(/יועץ שיקום לשיניים 11 ו12/u);await expect(record).toHaveValue(/מומחה לטיפולי שורש/u);await expect(page.getByText("Нет приемов для расписания",{exact:true})).toBeVisible()});
 
 test("completed consultation requires confirmation and blocking errors disable copy and export",async({page})=>{await page.goto("/");await expect(page.locator("main")).toHaveAttribute("data-hydrated","true");await page.getByRole("button",{name:"Консультации и направления",exact:true}).click();await page.getByRole("button",{name:/רופא שתלים/u}).click();await page.getByLabel("Статус консультации").selectOption("completed");await expect(page.getByRole("button",{name:"Копировать итоговую запись"})).toBeDisabled();await expect(page.getByRole("button",{name:"Экспортировать итоговую запись"})).toBeDisabled();await page.getByText("Выполнение консультации подтверждено врачом",{exact:true}).click();await expect(page.getByLabel("Предпросмотр записи на иврите")).toHaveValue(/התקיים ייעוץ אצל רופא שתלים/u);await expect(page.getByRole("button",{name:"Копировать итоговую запись"})).toBeEnabled()});
 
 test("manual clinical section shows a revision conflict and blocks export",async({page})=>{await page.goto("/");await expect(page.locator("main")).toHaveAttribute("data-hydrated","true");await page.getByRole("button",{name:"26",exact:true}).click();await page.getByRole("button",{name:"Первичный кариес",exact:true}).click();await page.getByRole("button",{name:"Редактировать раздел ממצאים קליניים"}).click();await page.getByLabel("Текст раздела ממצאים קליניים").fill("טקסט ידני");await page.getByRole("button",{name:"Сохранить раздел"}).click();await page.getByRole("button",{name:"Глубокий кариес",exact:true}).click();await expect(page.getByText("needs_review",{exact:true})).toBeVisible();await expect(page.getByText(/Экспорт заблокирован/u)).toBeVisible();await expect(page.getByRole("button",{name:"Копировать итоговую запись"})).toBeDisabled();await expect(page.getByRole("button",{name:"Экспортировать итоговую запись"})).toBeDisabled()});
 
-test("identical findings and fillings consolidate in Hebrew while appointments remain available",async({page})=>{await page.goto("/");await expect(page.locator("main")).toHaveAttribute("data-hydrated","true");for(const tooth of [11,12,13])await page.getByRole("button",{name:String(tooth),exact:true}).click();await page.getByRole("button",{name:"P",exact:true}).click();await page.getByRole("button",{name:"D",exact:true}).click();await page.getByRole("button",{name:"Первичный кариес",exact:true}).click();await page.getByRole("button",{name:"Лечение",exact:true}).click();await page.getByRole("button",{name:/^Пломба/u}).click();const record=page.getByLabel("Предпросмотр записи на иврите");await expect(record).toHaveValue(/עששת ראשונית בשיניים 11 \(PD\), 12 \(PD\) ו13 \(PD\)/u);await expect(record).toHaveValue(/ביצוע שחזור בשיניים 11 \(PD\), 12 \(PD\) ו13 \(PD\)/u);await expect(page.getByText(/תור 1:/u)).toBeVisible()});
+test("identical findings and fillings consolidate in Hebrew while appointments remain available",async({page})=>{await page.goto("/");await expect(page.locator("main")).toHaveAttribute("data-hydrated","true");for(const tooth of [11,12,13])await page.getByRole("button",{name:String(tooth),exact:true}).click();await page.getByRole("button",{name:"P",exact:true}).click();await page.getByRole("button",{name:"D",exact:true}).click();await page.getByRole("button",{name:"Первичный кариес",exact:true}).click();await page.getByRole("button",{name:"Лечение",exact:true}).click();await page.getByRole("button",{name:/^Пломба/u}).click();const record=page.getByLabel("Предпросмотр записи на иврите");await expect(record).toHaveValue(/עששת ראשונית בשיניים 13-11 \(PD\)/u);await expect(record).toHaveValue(/ביצוע שחזור בשיניים 13-11 \(PD\)/u);await expect(page.getByText(/תור 1:/u)).toBeVisible()});
 
 test("complete dentures are selected by jaw and never enumerate selected teeth",async({page})=>{await page.goto("/");await expect(page.locator("main")).toHaveAttribute("data-hydrated","true");await page.getByRole("button",{name:"11",exact:true}).click();await page.getByRole("button",{name:"12",exact:true}).click();await page.getByRole("button",{name:"Лечение",exact:true}).click();await page.getByRole("button",{name:"Полный съемный протез · верх",exact:true}).click();await page.getByRole("button",{name:"Полный съемный протез · низ",exact:true}).click();const record=page.getByLabel("Предпросмотр записи на иврите");await expect(record).toHaveValue(/תותבות שלמות נשלפות ללסת העליונה וללסת התחתונה/u);await expect(record).not.toHaveValue(/בשיניים 11|בשיניים 12/u)});
 

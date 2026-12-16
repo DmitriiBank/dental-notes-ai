@@ -5,7 +5,9 @@ export interface HebrewPhrase {
   gender?: "m" | "f";
 }
 
+import {primaryClinical,primaryRadiographic,pulpRadiographic} from "./primary-findings";
 export const HEBREW_FINDINGS: Record<string, HebrewPhrase> = {
+  ...Object.fromEntries([...primaryClinical,...primaryRadiographic,...pulpRadiographic].map(([id,,label])=>[id,{label}])) ,
   "percussion-positive": { label: "רגישות לניקוש" },
   "percussion-negative": { label: "ניקוש ללא רגישות" },
   "palpation-positive": { label: "רגישות במישוש" },
