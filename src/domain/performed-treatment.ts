@@ -66,7 +66,7 @@ export function groupedPerformedTexts(acts:PerformedAct[]):string[]{
     const k=bundleKey(a);bundles.set(k,[...(bundles.get(k)??[]),a]);
   }
   const eligible=new Set([...bundles].filter(([,list])=>list.length>1&&list.some(a=>a.kind==="composite-filling")&&new Set(list.map(a=>a.kind)).size===list.length).map(([k])=>k));
-  if(!eligible.size)return legacyGroupedPerformedTexts(acts);
+  if(!eligible.size||bundles.size>1)return legacyGroupedPerformedTexts(acts);
   const output:string[]=[];const emitted=new Set<string>();
   // Anesthesia precedes restorative treatment, even if it was selected last.
   const anesthesia=confirmed.filter(a=>a.kind==="anesthesia");
