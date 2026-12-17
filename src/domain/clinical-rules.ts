@@ -1,3 +1,4 @@
+import {needsAntibioticCheck,repeatedIngredients} from "./medication-catalog";
 import {siteKinds} from "./quick-plans";
 import {conflictingImages} from "./primary-findings";
 import {EXAM_PRESETS,DENTURE_FINDINGS} from "./exam-presets";
@@ -49,7 +50,10 @@ export function validateDraft(d: ClinicalDraft): ValidationIssue[] {
     if(!linked)add(`decision-link-${decision.id}`,"blocking","Решение пациента не связано с конкретной предложенной процедурой или диагностикой.");
     if(!decision.documentedExplanation&&(decision.risksExplained||decision.alternativesExplained))add(`decision-explanation-${decision.id}`,"blocking","Риски или альтернативы нельзя отметить без подтвержденного документированного объяснения.");
   });
+  repeatedIngredients(d.medications??[]).forEach((pair,index)=>add("ingredient-"+index,"review","Совпадает действующее вещество. Проверьте "+pair));
   (d.medications ?? []).forEach(medication => {
+    if(needsAntibioticCheck(medication)&&!medication.clinicianSelectionConfirmed)
+      add("antibiotic-check-"+medication.id,"blocking","Подтвердите выбор антибиотика после проверки показаний и аллергии: "+medication.name);
     if (medication.presetId==="augmentin-pediatric-tablets"){
       if(!medication.patientWeightKg||!Number.isFinite(medication.patientWeightKg)||medication.patientWeightKg<=0)add(`pediatric-augmentin-weight-${medication.id}`,"blocking","Для детского Аугментина в таблетках требуется указать проверенный вес ребёнка.");
       if(!medication.tabletSuitabilityConfirmed)add(`pediatric-augmentin-tablet-${medication.id}`,"blocking","Не подтверждена пригодность таблетированной формы и концентрации для ребёнка.");

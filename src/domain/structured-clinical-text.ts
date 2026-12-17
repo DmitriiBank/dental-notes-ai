@@ -34,7 +34,14 @@ export function patientDecisionText(decision:PatientDecision):string|null{
 
 const medicationStatus:Record<MedicationRecord["status"],string>={prescribed:"נרשם מרשם",administered:"ניתנה תרופה",recommended:"הומלץ טיפול תרופתי"};
 const allergy:Record<MedicationRecord["allergyCheck"],string>={"not-checked":"","no-known-allergy":"נבדק: ללא אלרגיה ידועה לתרופה","allergy-present":"קיימת אלרגיה מתועדת"};
-export function medicationText(item:MedicationRecord):string|null{if(!item.name.trim())return null;const alternative=item.penicillinAllergyAlternative?(item.clinicianSelectionConfirmed?"נבחרה חלופה עקב אלרגיה מתועדת לפניצילין":"הבחירה כחלופה לאלרגיה לפניצילין טרם אושרה על ידי רופא"):"";const details=[item.concentration?`ריכוז ${item.concentration}`:"",item.dose?`מנה ${item.dose}`:"",item.route?`דרך מתן ${item.route}`:"",item.frequency?`תדירות ${item.frequency}`:"",item.duration?`משך ${item.duration}`:"",allergy[item.allergyCheck],alternative,item.notes??""].filter(Boolean);return sentence(`${medicationStatus[item.status]}: ${item.name.trim()}${details.length?`; ${details.join("; ")}`:""}`)}
+export function medicationText(item:MedicationRecord):string|null{if(!item.name.trim())return null;const alternative=item.penicillinAllergyAlternative?(item.clinicianSelectionConfirmed?"נבחרה חלופה עקב אלרגיה מתועדת לפניצילין":"הבחירה כחלופה לאלרגיה לפניצילין טרם אושרה על ידי רופא"):"";const details=[item.concentration?`ריכוז ${item.concentration}`:"",item.dose?`מנה ${item.dose}`:"",item.route?`דרך מתן ${item.route}`:"",item.frequency?`תדירות ${item.frequency}`:"",item.duration?`משך ${item.duration}`:"",allergy[item.allergyCheck],alternative,item.notes??""].filter(Boolean);
+  const name=item.name.trim();
+  const recommendation=item.status==="recommended";
+  const prefix=recommendation&&item.presetId==="sensodyne"?"הומלץ על שימוש במשחת שיניים לשיניים רגישות מסוג ":
+    recommendation&&(item.presetId==="corsodyl-rinse"||item.presetId==="saline-rinse")?"הומלץ על שטיפות פה עם ":
+    recommendation&&item.presetId==="corsodyl-gel"?"הומלץ על שימוש מקומי ב־":
+    medicationStatus[item.status]+": ";
+  return sentence(`${prefix}${name}${details.length?`; ${details.join("; ")}`:""}`)}
 
 const medicationRiskHe:Record<MedicationSafetyReview["riskFlags"][number],string>={osteoporosis:"אוסטאופורוזיס","antiresorptive-therapy":"טיפול אנטי-רסורפטיבי",anticoagulation:"טיפול נוגד קרישה",allergy:"אלרגיה",oncology:"רקע אונקולוגי",pregnancy:"הריון",other:"גורם סיכון אחר"};
 export function medicationSafetyText(review:MedicationSafetyReview):string{const state=review.medicationsStatus==="known"?"הטיפול התרופתי ידוע ותועד":review.medicationsStatus==="unknown"?"היסטוריית הטיפול התרופתי אינה ידועה":"היסטוריית הטיפול התרופתי טרם נבדקה";const risks=review.riskFlags.length?`; גורמי סיכון מתועדים: ${list(review.riskFlags.map(flag=>medicationRiskHe[flag]))}`:"";const action=review.requiredClinicalReview?(review.completionStatus==="completed"&&review.clinicianConfirmed?"; הבדיקה הקלינית הנדרשת הושלמה ואושרה":"; נדרשת בדיקה קלינית לפני המשך טיפול רלוונטי"):"";return sentence(`${state}${risks}${action}`)}

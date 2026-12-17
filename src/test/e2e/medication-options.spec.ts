@@ -1,0 +1,26 @@
+import {test,expect} from "@playwright/test";
+test("quick medications, confirmation reset, oral care and duplicate warnings",async({page})=>{
+  await page.goto("/");
+  await expect(page.locator('main[data-hydrated="true"]')).toBeVisible();
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  const note=page.getByLabel("Предпросмотр записи на иврите");
+  const copy=page.getByRole("button",{name:"Копировать итоговую запись"});
+  await click("Лекарства");
+  await click("Зето 250 мг · азитромицин");
+  await expect(copy).toBeDisabled();
+  const confirm=page.getByRole("checkbox",{name:/Подтверждаю выбор Zeto/});
+  await confirm.check();
+  await expect(copy).toBeEnabled();
+  await page.getByLabel("Длительность",{exact:true}).fill("בדיקה");
+  await expect(confirm).not.toBeChecked();
+  await click("Зето 250 мг · азитромицин");
+  await click("Адвил 200 мг · ибупрофен");
+  await click("Нурофен 200 мг · ибупрофен");
+  await expect(page.getByRole("alert").filter({hasText:"ibuprofen"})).toBeVisible();
+  await click("Нурофен 200 мг · ибупрофен");
+  await expect(page.getByRole("alert").filter({hasText:"ibuprofen"})).toHaveCount(0);
+  await click("Corsodyl 0,2% · полоскание");
+  await click("Sensodyne · для чувствительных зубов");
+  await expect(note).toHaveValue(/Advil.*שטיפות פה עם Corsodyl.*משחת שיניים.*Sensodyne/);
+  await expect(note).not.toHaveValue(/נרשם מרשם|Zeto/);
+});

@@ -46,6 +46,7 @@ export function VisitTemplate({visitId="visit-current",performedAt,firstAid=fals
       {(filling||enabled.some(k=>["temporary-crown-placement","crown-permanent-cementation","bridge-permanent-cementation"].includes(k)))&&choice("shade","Цвет",["A1","A2","A3","A3.5","A4","B1","B2","B3","B4","C1","C2","C3","C4","D2","D3","D4"])}
       {(enabled.includes("fiber-post-core")||enabled.includes("direct-core"))&&choice("core","Материал культи",["Core-Flo DC","Gradia"])}
       {enabled.some(k=>k.includes("cementation"))&&choice("cement","Цемент",["Temp-Bond","Fuji","Ketac","U200"])}
+      {enabled.includes("anesthesia")&&choice("technique","Вид анестезии",["Инфильтрационная","Проводниковая (блок)"])}
       {enabled.includes("anesthesia")&&choice("agent","Анестетик",["Articaine 4% 1:100,000","Articaine 4% 1:200,000"])}
       {enabled.includes("anesthesia")&&opts.agent&&choice("amount","Объём",["0.5 ml","1 ml","1.7 ml","3.4 ml","5.1 ml"])}
     </div>

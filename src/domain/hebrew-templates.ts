@@ -220,7 +220,7 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   const letters=(draft.labLetters??[]).map(letter=>generateLabLetter(draft,letter.teeth,letter.text)).filter(Boolean);
   if(letters.length)sections.push(`הוראות למעבדה:\n${letters.join("\n")}`);
   const prescribed=(draft.medications??[]).filter(m=>m.status==="prescribed");
-  const antibiotic=(m:typeof prescribed[number])=>/^(augmentin|azithromycin)/i.test(m.presetId??"")||/augmentin|amoxi|azithro|zeto|clindamycin|dalacin|metronidazole|flagyl|אוגמנטין|מוקסיפן|אזיתרו|זטו|דלאצין/i.test(m.name);
+  const antibiotic=(m:typeof prescribed[number])=>/^(augmentin|azithromycin|moxypen|zeto|flagyl)/i.test(m.presetId??"")||/augmentin|moxypen|amoxi|azithro|zeto|clindamycin|dalacin|metronidazole|flagyl|אוגמנטין|מוקסיפן|אזיתרו|זטו|דלאצין/i.test(m.name);
   const finalMedicationLines=[...medicationLines,...recommendedMedicationLines,...prescribed.sort((a,b)=>Number(antibiotic(a))-Number(antibiotic(b))).map(medicationText).filter(Boolean)];
   if(finalMedicationLines.length)sections.push(`תיעוד תרופתי:\n${unique(finalMedicationLines).join(" ")}`);
   return cleanOutput(sections.join("\n\n"));

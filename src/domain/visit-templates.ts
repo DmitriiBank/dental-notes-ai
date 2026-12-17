@@ -27,7 +27,7 @@ export function templateSteps(t:Template){
 }
 export interface Options {
   material?:RestorativePerformedAct["material"];shade?:RestorativePerformedAct["shade"];
-  cement?:FixedPerformedAct["cement"];core?:string;agent?:string;amount?:string;
+  cement?:FixedPerformedAct["cement"];core?:string;technique?:string;agent?:string;amount?:string;
 }
 export function buildVisit(d:ClinicalDraft,teeth:number[],steps:Step[],opts:Options,visitId:string,performedAt?:string){
   const acts:PerformedAct[]=[];
@@ -40,7 +40,7 @@ export function buildVisit(d:ClinicalDraft,teeth:number[],steps:Step[],opts:Opti
     if(entry.category==="restorative"){
       acts.push({...base,category:"restorative",kind:kind as RestorativePerformedAct["kind"],
         ...(["temporary-filling","composite-filling"].includes(kind)?{material:opts.material,shade:opts.shade}:{}),
-        ...(kind==="anesthesia"&&opts.agent?{anesthesia:{used:true,agent:opts.agent,amount:opts.amount}}:{})});
+        ...(kind==="anesthesia"&&(opts.agent||opts.technique)?{anesthesia:{used:true,technique:opts.technique==="Инфильтрационная"?"infiltration":opts.technique==="Проводниковая (блок)"?"block":undefined,agent:opts.agent,amount:opts.amount}}:{})});
     }else if(entry.category==="fixed"){
       acts.push({...base,category:"fixed",kind:kind as FixedPerformedAct["kind"],
         ...(["direct-core","fiber-post-core"].includes(kind)?{material:opts.core}:{}),
