@@ -1,0 +1,23 @@
+import {test,expect} from "@playwright/test";
+test("no complaints needs no location, coexists with visit reasons and yields to symptoms",async({page})=>{
+ await page.goto("/");await expect(page.locator('main[data-hydrated="true"]')).toBeVisible();
+ const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+ await click("Жалобы");
+ const none=page.getByRole("button",{name:"Жалоб нет",exact:true});
+ const note=page.getByLabel("Предпросмотр записи на иврите");
+ await expect(none).toHaveCount(1);
+ await none.click();
+ await expect(note).toHaveValue(/אין תלונות/);
+ await expect(page.getByLabel("Область жалобы")).toHaveValue("");
+ await click("Пришёл на осмотр");
+ await expect(none).toHaveAttribute("aria-pressed","true");
+ await click("36");
+ await click("Самопроизвольная боль");
+ await expect(note).not.toHaveValue(/אין תלונות/);
+ await click("На холодное");
+ const text=await note.inputValue();
+ const reason=text.split("סיבת הביקור:\n")[1].split("\n\n")[0];
+ expect(reason.match(/לדברי המטופל\/ת/g)).toHaveLength(1);
+ await none.click();
+ await expect(page.getByRole("button",{name:"Самопроизвольная боль",exact:true})).toHaveAttribute("aria-pressed","false");
+});

@@ -16,7 +16,7 @@ import {
 } from "./hebrew-catalog";
 import { groupFirstAidSelections } from "./first-aid-catalog";
 import { completedLabStageText, dependencyText, labConstructionText, labOrderInstructionText, labOrderRemakeText, medicationSafetyText, medicationText, patientDecisionText } from "./structured-clinical-text";
-import { complaintSentences } from "./complaint-catalog";
+import { complaintSentences,complaintParagraph } from "./complaint-catalog";
 import { consultationText } from "./consultation-catalog";
 import { aggregateClinicalFindings, toothSpecificClinicalDetails } from "./clinical-presentation";
 import { discussionText, groupedPerformedTexts, performedActText } from "./performed-treatment";
@@ -128,7 +128,7 @@ export function generateHebrewRecord(draft: ClinicalDraft): string {
   const firstAid = groupFirstAidSelections(draft.firstAidSelections ?? []);
 
   const complaints = [...complaintSentences(draft), examination.complaint.trim() ? sentence(examination.complaint) : "", ...(firstAid.get("complaint") ?? [])].filter(Boolean);
-  if (complaints.length) sections.push(`סיבת הביקור:\n${unique(complaints).join(" ")}`);
+  if (complaints.length) sections.push(`סיבת הביקור:\n${complaintParagraph(unique(complaints))}`);
   const selected=(field:keyof typeof EXAM_PRESETS)=>{const ids=examination.selectedExamPresets?.[field]??[];return EXAM_PRESETS[field].filter(item=>ids.includes(item.id)).map(item=>item.he.replace(/[.;]+$/u,""))};
   const section=(label:string,field:keyof typeof EXAM_PRESETS,typed:string,extra:string[]=[])=>{const parts=[typed.trim().replace(/[.;]+$/u,""),...selected(field),...extra].filter(Boolean);const normalized=[...new Set(parts)];if(normalized.length)sections.push(`${label}: ${sentence(normalized.join("; "))}`)};
   section("EO","extraoral",examination.extraoral);

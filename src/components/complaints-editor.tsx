@@ -26,9 +26,13 @@ export function ComplaintsEditor(){
     const targetRegion=scope==="regional"?region:undefined;
     const index=list.findIndex(item=>item.complaintId===id&&item.region===targetRegion);
     if(index>=0){list.splice(index,1);return}
+    const reason=VISIT_REASON_IDS.has(id)&&id!=="no-complaints";
+    if(!reason&&id!=="no-complaints"){const general=x.generalComplaints??[];const none=general.findIndex(item=>item.complaintId==="no-complaints");if(none>=0)general.splice(none,1)}
     if(id==="no-complaints"){
-      for(let i=list.length-1;i>=0;i--)if(scope==="general"||list[i].region===targetRegion)list.splice(i,1);
-    }else{
+      Object.values(x.teeth).forEach(tooth=>{tooth.complaints=[]});
+      x.regionalComplaints=[];
+      for(let i=list.length-1;i>=0;i--)if((scope==="general"&&!VISIT_REASON_IDS.has(list[i].complaintId))||(scope==="regional"&&list[i].region===targetRegion))list.splice(i,1);
+    }else if(!reason){
       const none=list.findIndex(item=>item.complaintId==="no-complaints"&&(scope==="general"||item.region===targetRegion));
       if(none>=0)list.splice(none,1);
     }
@@ -40,8 +44,9 @@ export function ComplaintsEditor(){
     <div className="rounded-xl border bg-white p-3"><label htmlFor="complaint-search" className="label">Поиск жалобы или причины обращения</label><input id="complaint-search" aria-label="Поиск жалобы" className={`${field} mt-2`} placeholder="Например: боль, коронка, продолжение лечения…" value={search} onChange={event=>setSearch(event.target.value)}/><p className="mt-1 text-xs text-slate-500">Поиск показывает подходящие кнопки сразу, без раскрытия категорий.</p></div>
     <section className="rounded-xl border border-teal-100 bg-teal-50/40 p-3"><div className="label">Частые жалобы</div><p className="mt-1 text-xs text-slate-600">Выбор применяется ко всем отмеченным зубам. Для изменения одного зуба оставьте выбранным только его.</p>{s.selected.length?<ComplaintButtons entries={toothEntries.filter(entry=>!query&&entry.frequent)} selected={toothSelected} toggle={id=>s.toggleComplaint(id)}/>:<p className="mt-3 rounded-lg bg-white p-3 text-sm text-slate-500">Выберите один или несколько зубов для зубных жалоб.</p>}</section>
     {s.selected.length>0&&<section><div className="label">Жалобы выбранных зубов</div><div className="mt-2 space-y-2">{categoryOrder.map(category=>{const entries=toothEntries.filter(entry=>entry.category===category&&(query?matchesComplaint(entry,query):!entry.frequent));return entries.length?<details open={query?true:undefined} className="rounded-xl border bg-white" key={category}><summary className="cursor-pointer p-3 text-sm font-semibold">{COMPLAINT_CATEGORIES[category]} <span className="text-xs font-normal text-slate-400">· {entries.length}</span></summary><div className="border-t p-3"><ComplaintButtons entries={entries} selected={toothSelected} toggle={id=>s.toggleComplaint(id)}/></div></details>:null})}</div></section>}
+    <section className="rounded-xl border p-3"><div className="label">Причина обращения (без выбора зуба)</div><CatalogByCategory entries={generalEntries.filter(entry=>VISIT_REASON_IDS.has(entry.id))} query={query} selected={id=>scopedSelected("general",id)} toggle={id=>toggleScoped("general",id)}/></section>
     <section className="rounded-xl border p-3"><div className="label">Жалобы по области</div><select aria-label="Область жалобы" className={`${field} mt-2`} value={region} onChange={event=>setRegion(event.target.value)}><option value="">— Не выбрано —</option>{COMPLAINT_REGIONS.map(value=><option key={value.id} value={value.id}>{value.labelRu}</option>)}</select><div className={!region?"pointer-events-none opacity-50":""}><CatalogByCategory entries={regionalEntries} query={query} selected={id=>scopedSelected("regional",id)} toggle={id=>toggleScoped("regional",id)}/></div>{!region&&<p className="mt-2 text-xs text-slate-500">Сначала выберите челюсть и сторону.</p>}</section>
-    <section className="rounded-xl border p-3"><div className="label">Причина обращения (без выбора зуба)</div><CatalogByCategory entries={generalEntries.filter(entry=>VISIT_REASON_IDS.has(entry.id))} query={query} selected={id=>scopedSelected("general",id)} toggle={id=>toggleScoped("general",id)}/></section><section className="rounded-xl border p-3"><div className="label">Общие жалобы</div><CatalogByCategory entries={generalEntries.filter(entry=>!VISIT_REASON_IDS.has(entry.id))} query={query} selected={id=>scopedSelected("general",id)} toggle={id=>toggleScoped("general",id)}/></section>
+<section className="rounded-xl border p-3"><div className="label">Общие жалобы</div><CatalogByCategory entries={generalEntries.filter(entry=>!VISIT_REASON_IDS.has(entry.id))} query={query} selected={id=>scopedSelected("general",id)} toggle={id=>toggleScoped("general",id)}/></section>
     {selections.length>0&&<section className="rounded-xl border border-slate-200 bg-slate-50 p-3"><div className="label">Уточнения выбранных жалоб</div><p className="mt-1 text-xs text-slate-500">Все уточнения необязательны и выбираются без ввода текста.</p><div className="mt-3 space-y-2">{selections.map(({scope,target,selection})=><ComplaintDetails key={`${scope}-${target}-${selection.complaintId}`} scope={scope} target={target} selection={selection}/>)}</div></section>}
   </div>;
 }
