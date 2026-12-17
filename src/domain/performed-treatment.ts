@@ -58,7 +58,7 @@ function legacyGroupedPerformedTexts(acts:PerformedAct[]):string[]{const groups=
 export function discussionText(item:ClinicalDiscussion):string{return item.kind==="post-operative-pain"?sentence("הוסבר למטופל כי ייתכנו כאבים לאחר הטיפול"):item.kind==="possible-rct"?sentence("הוסבר למטופל כי ייתכן צורך בטיפול שורש בהמשך"):sentence("תועד הסבר קליני נוסף למטופל")}
 
 // Combine confirmed restorative stages only when the visit and exact target agree.
-export function groupedPerformedTexts(acts:PerformedAct[]):string[]{
+function restorativeGroupedPerformedTexts(acts:PerformedAct[]):string[]{
   const confirmed=acts.filter(a=>a.status==="completed"&&a.clinicianConfirmed);
   const bundles=new Map<string,PerformedAct[]>();
   const bundleKey=(a:PerformedAct)=>JSON.stringify([a.visitId,a.performedAt,a.target]);
@@ -82,5 +82,47 @@ export function groupedPerformedTexts(acts:PerformedAct[]):string[]{
     const lines=[...list].sort((x,y)=>order.indexOf(x.kind)-order.indexOf(y.kind)).map(item=>performedActText(item).replace(target,"").replace(/ +([,.])/gu,"$1").replace(/ {2,}/gu," "));
     output.push(target+" "+lines.join(" "));
   }
+  return output;
+}
+
+// Prosthetic paragraphs retain each confirmed stage and its details in recorded order.
+export function groupedPerformedTexts(acts:PerformedAct[]):string[]{
+  const confirmed=acts.filter(a=>a.status==="completed"&&a.clinicianConfirmed);
+  const groupKey=(a:PerformedAct)=>{
+    if(a.category!=="fixed"&&a.category!=="removable")return undefined;
+    const family=a.kind.startsWith("night-guard")?"night-guard":a.kind.startsWith("flipper")?"flipper":"prosthesis";
+    const original=a.target;
+    const target=original.type==="tooth"?{
+      type:original.type,
+      teeth:[...original.teeth].sort((x,y)=>x-y),
+      surfacesByTooth:Object.fromEntries(original.teeth.map(n=>[n,[...(original.surfacesByTooth?.[n]??[])].sort()]))
+    }:a.target;
+    return JSON.stringify([a.category,family,a.visitId,a.performedAt??"",target,
+      a.category==="removable"?a.prosthesisType??"":""]);
+  };
+  const groups=new Map<string,PerformedAct[]>();
+  for(const act of confirmed){
+    const k=groupKey(act);
+    if(k)groups.set(k,[...(groups.get(k)??[]),act]);
+  }
+  const eligible=new Set([...groups].filter(([,list])=>list.length>1).map(([k])=>k));
+  if(!eligible.size)return restorativeGroupedPerformedTexts(acts);
+  const output:string[]=[];const emitted=new Set<string>();let pending:PerformedAct[]=[];
+  const flush=()=>{output.push(...restorativeGroupedPerformedTexts(pending));pending=[]};
+  for(const act of confirmed){
+    const k=groupKey(act);
+    if(!k||!eligible.has(k)){pending.push(act);continue}
+    flush();
+    if(emitted.has(k))continue;
+    emitted.add(k);
+    const list=groups.get(k)!;
+    const target=targetText(list[0].target);
+    const lines=list.map(item=>{
+      const text=performedActText(item);
+      return text.replace(targetText(item.target),"").replace(/ +([,.])/gu,"$1").replace(/ {2,}/gu," ").trim();
+    });
+    output.push(target+" "+lines.join(" "));
+  }
+  flush();
   return output;
 }
