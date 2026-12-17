@@ -1,0 +1,30 @@
+import {it,expect} from "vitest";
+import {firstAidPresets,renderClinicalPhrase} from "../domain/first-aid-catalog";
+import {buildVisit,visitTemplates} from "../domain/visit-templates";
+import {emptyDraft} from "../domain/fixtures";
+import {generateHebrewRecord} from "../domain/hebrew-templates";
+import {validateStructuredEntities} from "../domain/structured-validation";
+it("documents a mobile fragment only after confirmation and retains the tooth",()=>{
+ const preset=firstAidPresets.find(p=>p.id==="er.mobile_tooth_fragment")!;
+ const d=emptyDraft();
+ expect(preset).toBeTruthy();
+ const ids=[...preset.complaint,...preset.findings,...preset.performed];
+ d.firstAidSelections=ids.map(phraseId=>({phraseId,vars:{tooth:43},confirmed:false}));
+ expect(generateHebrewRecord(d)).not.toContain("מקטע נייד");
+ for(const selection of d.firstAidSelections)selection.confirmed=true;
+ const text=generateHebrewRecord(d);
+ for(const value of ["שבר של חלק משן 43","מקטע נייד","הסרת המקטע הנייד משן 43"])expect(text).toContain(value);
+ expect(text).not.toMatch(/עקיר|הרדמה|אנטיביוט|עצירת דימום/);
+ expect(d.teeth[43].missing).toBe(false);
+ expect(renderClinicalPhrase({phraseId:"done.tooth_fragment_removal",vars:{},confirmed:true})).toBeNull();
+});
+it("offers the same fragment removal as a completed-treatment template",()=>{
+ const d=emptyDraft();
+ const t=visitTemplates.find(t=>t.name==="Удаление подвижного осколка зуба")!;
+ d.performedActs=buildVisit(d,[43],t.steps,{},"v");
+ expect(d.performedActs.map(a=>a.kind)).toEqual(["tooth-fragment-removal"]);
+ expect(validateStructuredEntities(d)).toEqual([]);
+ const text=generateHebrewRecord(d);
+ expect(text).toContain("הסרת מקטע שן נייד בשן 43");
+ expect(text).not.toMatch(/עקיר|הרדמה|עצירת דימום/);
+});

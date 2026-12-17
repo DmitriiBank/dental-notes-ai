@@ -21,6 +21,7 @@ export const visitTemplates:Template[]=[
   {name:"Промывание Corsodyl",steps:["corsodyl-irrigation"],optional:["drainage","corsodyl-gel-advice","corsodyl-rinse-advice"]},
   {name:"Сканирование под коронку · снятие и фиксация временной",steps:["temporary-crown-removal","fixed-scan","fixed-shade-selection","temporary-crown-cementation"],optional:["anesthesia","occlusion-contact-check"]},
   {name:"Слепок под коронку · снятие и фиксация временной",steps:["temporary-crown-removal","fixed-impression","fixed-shade-selection","temporary-crown-cementation"],optional:["anesthesia","occlusion-contact-check"]},
+  {name:"Удаление подвижного осколка зуба",steps:["tooth-fragment-removal"],optional:["anesthesia","hemostasis","sharp-edge-smoothing"]},
 ];
 // Keep additions at the end so existing template selections retain their indices.
 const order:Step[]=["anesthesia","cavity-opening","old-filling-removal","caries-removal","cavity-liner","pulp-dressing","temporary-crown-removal","drainage"];

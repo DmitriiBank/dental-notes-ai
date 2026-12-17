@@ -5,6 +5,9 @@ export interface ClinicalPhrase { id: string; ru: string; he: string; section: T
 export interface FirstAidPreset { id: string; ru: string; complaint: string[]; findings: string[]; performed: string[]; recommendations: string[]; checks: string[] }
 
 export const clinicalPhrases: ClinicalPhrase[] = [
+  {id:"complaint.tooth_fragment",ru:"Откол части зуба / подвижный осколок",he:"המטופל פנה עקב שבר של חלק משן {tooth} וניידות של שבר השן.",section:"complaint",requiresConfirmation:true},
+  {id:"finding.mobile_tooth_fragment",ru:"В зубе определяется подвижный осколок",he:"בשן {tooth} הודגם שבר של חלק מהשן עם מקטע נייד.",section:"clinical",requiresConfirmation:true},
+  {id:"done.tooth_fragment_removal",ru:"Удалён подвижный осколок зуба",he:"בוצעה הסרת המקטע הנייד משן {tooth}.",section:"completed",requiresConfirmation:true},
   {"id": "finding.bridge_loose", "ru": "Подвижность моста", "he": "נמצאה ניידות של הגשר באזור {region}.", "section": "clinical", "requiresConfirmation": true},
   {"id": "done.bridge_temp", "ru": "Временная фиксация моста", "he": "בוצעה הדבקה זמנית של הגשר באזור {region}.", "section": "completed", "requiresConfirmation": true},
   {"id": "finding.broken_restoration", "ru": "Скол реставрации", "he": "נמצא שבר בשחזור בשן {tooth}.", "section": "clinical", "requiresConfirmation": true},
@@ -59,6 +62,7 @@ export const clinicalPhrases: ClinicalPhrase[] = [
 ];
 
 export const firstAidPresets: FirstAidPreset[] = [
+
   {id:"er.alveolitis",ru:"Альвеолит после удаления",complaint:["complaint.post_extraction_pain","complaint.bad_taste"],findings:["finding.empty_socket","finding.exposed_socket_bone","finding.socket_tenderness","finding.alveolitis_confirmed"],performed:["done.socket_saline_irrigation","done.socket_dressing"],recommendations:["rec.alveolitis_review","rec.analgesic_assessment"],checks:["Уточнить дату удаления, участок и характер боли","Оценить кровяной сгусток, обнажение кости, отёк и выделения","Исключить признаки инфекции и другие причины боли","Подтвердить фактически выполненные обработку и повязку","Лекарства указать только если действительно рекомендованы или назначены"]},
   {id:"er.crown_decemented",ru:"Расфиксация коронки",complaint:["complaint.crown_off"],findings:["finding.artificial_crown"],performed:["done.tempbond_crown"],recommendations:["counsel.temporary_cement","rec.definitive_crown_assessment"],checks:["Номер зуба","Оценена посадка коронки?","Temp-Bond действительно использован?","Есть кариес, перелом или подвижность?"]},
   {id:"er.bridge_loose",ru:"Подвижность / расфиксация моста",complaint:["complaint.bridge_loose"],findings:["finding.bridge_loose"],performed:["done.bridge_temp"],recommendations:["counsel.temporary_cement", "rec.followup"],checks:["Единицы моста и опоры","Что действительно выполнено?","Есть острые края?","Нужен снимок?"]},
@@ -72,6 +76,10 @@ export const firstAidPresets: FirstAidPreset[] = [
   {id:"er.tooth_mobility",ru:"Подвижность зуба / коронки с корнем",complaint:["complaint.mobility"],findings:["finding.crown_mobile_with_root"],performed:["done.splint"],recommendations:["rec.status","rec.followup"],checks:["Степень и локализация подвижности","Восстановимость","Удаление только по клиническим показаниям"]},
   {id:"er.trauma",ru:"Травма зуба и мягких тканей",complaint:["complaint.trauma"],findings:["finding.erosion"],performed:["done.corsodyl_irrigation"],recommendations:["rec.followup"],checks:["Время и механизм травмы","Смещение / перелом","Кровотечение и мягкие ткани","Срочное направление при необходимости"]},
   {id:"er.wisdom_tooth",ru:"Зуб мудрости, боль и травма слизистой",complaint:["complaint.pain"],findings:["finding.partial"],performed:["done.corsodyl_irrigation"],recommendations:["rec.panorama"],checks:["Положение и прорезывание","Травма мягких тканей","Интерпретация снимка","Направление на удаление по показаниям"]},
+  {id:"er.mobile_tooth_fragment",ru:"Откол зуба · подвижный осколок и его удаление",
+    complaint:["complaint.tooth_fragment"],findings:["finding.mobile_tooth_fragment"],
+    performed:["done.tooth_fragment_removal"],recommendations:["rec.followup"],
+    checks:["Номер зуба","Подвижен осколок или весь зуб?","Удаление осколка действительно выполнено?","Анестезия и остановка кровотечения — отметить отдельно, если выполнены","Дальнейшее лечение — после оценки оставшейся части зуба"]},
 ];
 
 const phraseMap = new Map(clinicalPhrases.map(item => [item.id, item]));

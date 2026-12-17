@@ -11,6 +11,7 @@ const SURGERY=new Set<string>(['extraction', 'surgical-extraction', 'root-remova
 const OTHER_KINDS=new Set<PerformedAct["kind"]>(["anesthesia","sharp-edge-smoothing","denture-adjustment"]);
 export const performedEditorGroup=(item:PerformedCatalogItem):PerformedEditorGroup=>SURGERY.has(item.kind)?"surgery":FLIPPER_KINDS.has(item.kind)?"flipper":OTHER_KINDS.has(item.kind)?"other":item.category==="restorative"?"therapy":item.category;
 export const PERFORMED_CATALOG:PerformedCatalogItem[]=[
+  {category:"emergency",kind:"tooth-fragment-removal",ru:"Удаление подвижного осколка зуба",target:"tooth"},
   {category:"emergency",kind:"extraction",ru:"Удаление зуба",target:"tooth"},
   {category:"emergency",kind:"surgical-extraction",ru:"Хирургическое удаление",target:"tooth"},
   {category:"emergency",kind:"root-removal",ru:"Удаление корня",target:"tooth"},
@@ -34,6 +35,7 @@ export function performedActText(act:PerformedAct):string{
   const target=targetText(act.target),extra=details(act);let text="";
   const site=act.target.type==="tooth"?`באזור ${act.target.teeth.length===1?"שן":"שיניים"} ${hebrewList(toothRanges(act.target.teeth.map(String)))}`:target;
   switch(act.kind){
+    case"tooth-fragment-removal":text=`בוצעה הסרת מקטע שן נייד ${target}`;break;
     case"extraction":text=`בוצעה עקירת ${site.replace(/^באזור /u,"")}`;break;
     case"surgical-extraction":text=`בוצעה עקירה כירורגית של ${site.replace(/^באזור /u,"")}`;break;
     case"root-removal":text=`בוצעה עקירת שורש ${site}`;break;
