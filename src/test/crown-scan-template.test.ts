@@ -1,0 +1,21 @@
+import {it,expect} from "vitest";
+import {visitTemplates,templateSteps,buildVisit} from "../domain/visit-templates";
+import {emptyDraft} from "../domain/fixtures";
+import {groupedPerformedTexts} from "../domain/performed-treatment";
+import {validateStructuredEntities} from "../domain/structured-validation";
+it.each(["Сканирование","Слепок"])("%s under a crown includes removal, shade and recementation",name=>{
+ const t=visitTemplates.find(t=>t.name.startsWith(name))!;
+ const d=emptyDraft();
+ const acts=buildVisit(d,[43],templateSteps(t).filter(k=>t.steps.includes(k)),{shade:"A3",cement:"Temp-Bond"},"v");
+ expect(acts.map(a=>a.kind)).toEqual(t.steps);
+ d.performedActs=acts;
+ expect(validateStructuredEntities(d)).toEqual([]);
+ const lines=groupedPerformedTexts(acts);
+ expect(lines).toHaveLength(1);
+ const text=lines[0];
+ expect(text.match(/43/g)).toHaveLength(1);
+ expect(text).toMatch(/הוסר כתר זמני.*(?:סריקה דיגיטלית|נלקח מטבע).*גוון לשיקום הקבוע.*A3.*הדבקה זמנית.*Temp-Bond/);
+ expect(text).not.toMatch(/הותקן כתר זמני|הדבקה קבועה|הרדמה/);
+ const unspecified=buildVisit(d,[43],t.steps,{},"v");
+ expect(groupedPerformedTexts(unspecified).join()).not.toMatch(/A3|Temp-Bond/);
+});

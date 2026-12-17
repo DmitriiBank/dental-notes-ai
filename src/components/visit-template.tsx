@@ -43,7 +43,7 @@ export function VisitTemplate({visitId="visit-current",performedAt,firstAid=fals
     {filling&&s.selected.length>0&&<div className="flex flex-wrap gap-1">{surfacesFor(s.selected[0]).filter(x=>s.selected.every(n=>surfacesFor(n).includes(x))).map(x=><button className="chip" key={x} aria-pressed={s.selected.every(n=>s.draft.teeth[n].surfaces.includes(x))} onClick={()=>s.toggleSurface(x)}>{x} {s.selected.every(n=>s.draft.teeth[n].surfaces.includes(x))?"✓":""}</button>)}</div>}
     <div className="grid grid-cols-2 gap-2">
       {filling&&choice("material","Материал пломбы",["Filtek","Profil","IRM","Ledermix"])}
-      {(filling||enabled.some(k=>["temporary-crown-placement","crown-permanent-cementation","bridge-permanent-cementation"].includes(k)))&&choice("shade","Цвет",["A1","A2","A3","A3.5","A4","B1","B2","B3","B4","C1","C2","C3","C4","D2","D3","D4"])}
+      {(filling||enabled.some(k=>["temporary-crown-placement","crown-permanent-cementation","bridge-permanent-cementation","fixed-shade-selection"].includes(k)))&&choice("shade","Цвет",["A1","A2","A3","A3.5","A4","B1","B2","B3","B4","C1","C2","C3","C4","D2","D3","D4"])}
       {(enabled.includes("fiber-post-core")||enabled.includes("direct-core"))&&choice("core","Материал культи",["Core-Flo DC","Gradia"])}
       {enabled.some(k=>k.includes("cementation"))&&choice("cement","Цемент",["Temp-Bond","Fuji","Ketac","U200"])}
       {enabled.includes("anesthesia")&&choice("technique","Вид анестезии",["Инфильтрационная","Проводниковая (блок)"])}

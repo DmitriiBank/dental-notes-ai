@@ -19,7 +19,10 @@ export const visitTemplates:Template[]=[
   {name:"Повторная фиксация коронки",steps:["crown-recementation"],optional:["seat-check","occlusion-contact-check"]},
   {name:"Острый край",steps:["sharp-edge-smoothing"],optional:["corsodyl-irrigation","corsodyl-gel-advice","corsodyl-rinse-advice"]},
   {name:"Промывание Corsodyl",steps:["corsodyl-irrigation"],optional:["drainage","corsodyl-gel-advice","corsodyl-rinse-advice"]},
+  {name:"Сканирование под коронку · снятие и фиксация временной",steps:["temporary-crown-removal","fixed-scan","fixed-shade-selection","temporary-crown-cementation"],optional:["anesthesia","occlusion-contact-check"]},
+  {name:"Слепок под коронку · снятие и фиксация временной",steps:["temporary-crown-removal","fixed-impression","fixed-shade-selection","temporary-crown-cementation"],optional:["anesthesia","occlusion-contact-check"]},
 ];
+// Keep additions at the end so existing template selections retain their indices.
 const order:Step[]=["anesthesia","cavity-opening","old-filling-removal","caries-removal","cavity-liner","pulp-dressing","temporary-crown-removal","drainage"];
 export function templateSteps(t:Template){
   const all=[...t.steps,...(t.optional??[])];
@@ -45,7 +48,7 @@ export function buildVisit(d:ClinicalDraft,teeth:number[],steps:Step[],opts:Opti
       acts.push({...base,category:"fixed",kind:kind as FixedPerformedAct["kind"],
         ...(["direct-core","fiber-post-core"].includes(kind)?{material:opts.core}:{}),
         ...(kind.includes("cementation")?{cement:opts.cement}:{}),
-        ...(["temporary-crown-placement","crown-permanent-cementation","bridge-permanent-cementation"].includes(kind)?{shade:opts.shade}:{})});
+        ...(["temporary-crown-placement","crown-permanent-cementation","bridge-permanent-cementation","fixed-shade-selection"].includes(kind)?{shade:opts.shade}:{})});
     }else if(entry.category==="emergency"){
       acts.push({...base,category:"emergency",kind:kind as Extract<PerformedAct,{category:"emergency"}>["kind"]});
     }
